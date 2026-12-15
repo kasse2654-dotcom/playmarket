@@ -1,0 +1,128 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { buy } from "@/app/actions";
+import { GameArt } from "@/components/game-art";
+import { SubmitButton } from "@/components/submit-button";
+import { getMe } from "@/lib/auth";
+import { commissionOf, fcfa, gameBySlug, imageUrl, KINDS } from "@/lib/constants";
+import { getListing, getSellerStats } from "@/lib/data";
+
+export async function generateMetadata({ params }: PageProps<"/annonce/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const l = await getListing(id);
+  return { title: l?.title ?? "Annonce" };
+}
+
+const GUARANTEES = [
+  "Ton argent reste bloqué chez PlayMarket",
+  "Livraison des accès sous 24 h, sinon remboursement",
+  "Checklist pour sécuriser le compte",
+  "48 h de garantie après la sécurisation",
+];
+
+export default async function Page({ params, searchParams }: PageProps<"/annonce/[id]">) {
+  const { id } = await params;
+  const { erreur } = await searchParams;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const [l, me] = await Promise.all([getListing(id), getMe()]);
+  if (!l) notFound();
+  const stats = await getSellerStats(l.seller_id);
+  const g = gameBySlug(l.game);
+  const mine = me?.id === l.seller_id;
+  const available = l.status === "active";
+
+  return (
+    <div className="wrap py-10">
+      <Link href={`/comptes?jeu=${l.game}`} className="text-sm text-mute hover:text-cream">← Comptes {g?.name}</Link>
+      <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="space-y-3">
+          <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-plum-3">
+            {l.images[0] ? (
+              <Image src={imageUrl(l.images[0])} alt={l.title} fill priority sizes="(max-width:1024px) 100vw, 700px" className="object-cover" />
+            ) : (
+              <GameArt game={l.game} title={l.title} />
+            )}
+          </div>
+          {l.images.length > 1 && (
+            <div className="grid grid-cols-4 gap-3">
+              {l.images.slice(1).map((src) => (
+                <a key={src} href={imageUrl(src)} target="_blank" rel="noopener" className="relative aspect-square overflow-hidden rounded-xl bg-plum-3">
+                  <Image src={imageUrl(src)} alt="Capture du compte" fill sizes="160px" className="object-cover" />
+                </a>
+              ))}
+            </div>
+          )}
+          {l.description && (
+            <div className="card mt-6 p-6">
+              <h2 className="font-display text-xl font-bold">Description</h2>
+              <p className="mt-3 whitespace-pre-line text-mute">{l.description}</p>
+            </div>
+          )}
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="card p-6">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="rounded-full px-2.5 py-0.5 font-semibold text-plum" style={{ background: g?.color }}>{g?.name}</span>
+              <span className="text-mute">{KINDS[l.kind]}{l.level ? ` · ${l.level}` : ""}</span>
+            </div>
+            <h1 className="h-display mt-3 text-3xl">{l.title}</h1>
+            {l.highlights.length > 0 && (
+              <ul className="mt-4 space-y-1.5">
+                {l.highlights.map((h) => (
+                  <li key={h} className="flex gap-2"><span className="text-gold">◆</span>{h}</li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-6 font-display text-4xl font-bold text-gold">{fcfa(l.price)}</p>
+            {erreur && <p className="mt-4 rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">{String(erreur)}</p>}
+            <div className="mt-5">
+              {mine ? (
+                <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-mute">
+                  C&apos;est ton annonce. Tu recevras {fcfa(l.price - commissionOf(l.price))} après la vente.
+                </p>
+              ) : available ? (
+                <form action={buy}>
+                  <input type="hidden" name="listing" value={l.id} />
+                  <SubmitButton className="btn-gold w-full text-lg">Acheter en sécurité</SubmitButton>
+                </form>
+              ) : (
+                <p className="rounded-xl bg-white/5 px-4 py-3 text-center font-semibold">
+                  {l.status === "sold" ? "Ce compte est vendu" : l.status === "reserved" ? "Réservé par un acheteur" : "Annonce en vérification"}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-bold">Vendeur</h2>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="grid size-11 place-items-center rounded-full bg-gold font-display text-lg font-bold text-plum">
+                {l.seller?.username.slice(0, 1).toUpperCase()}
+              </span>
+              <div>
+                <p className="font-semibold">{l.seller?.username}</p>
+                <p className="text-sm text-mute">
+                  {l.seller?.seller_status === "verified" ? <span className="text-mint">Identité vérifiée</span> : "Identité non vérifiée"}
+                  {stats && stats.reviews_count > 0 && <> · ★ {stats.rating} ({stats.reviews_count} avis)</>}
+                  {stats && stats.sales_count > 0 && <> · {stats.sales_count} ventes</>}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-cream p-6 text-plum">
+            <h2 className="font-display text-lg font-bold">Achat protégé par PlayMarket</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {GUARANTEES.map((t) => (
+                <li key={t} className="flex gap-2"><span className="font-bold text-coral">✓</span>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

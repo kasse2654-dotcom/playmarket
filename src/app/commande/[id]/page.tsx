@@ -1,0 +1,189 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Chat } from "@/components/chat";
+import { ActionButton, DisputeForm, PaymentForm, ReviewForm } from "@/components/order-actions";
+import { StatusBadge } from "@/components/status-badge";
+import { requireMe } from "@/lib/auth";
+import { COMMON_CHECKLIST, GAME_CHECKLIST } from "@/lib/checklists";
+import { fcfa, gameBySlug, isPast, ORDER_STEPS, PAY_NUMBERS } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
+import type { Order } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Commande" };
+
+const STEP_LABEL: Record<string, string> = {
+  awaiting_payment: "Paiement", paid: "Argent bloqué", delivered: "Accès livrés", secured: "Garantie 48 h", completed: "Terminé",
+};
+
+function stepIndex(status: string) {
+  if (status === "payment_sent") return 0;
+  const i = ORDER_STEPS.indexOf(status as (typeof ORDER_STEPS)[number]);
+  return i;
+}
+
+const fmt = (d: string | null) =>
+  d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Africa/Dakar", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+
+export default async function Page({ params }: PageProps<"/commande/[id]">) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const me = await requireMe(`/commande/${id}`);
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("orders")
+    .select("*, listing:listings(id, title, game, images), buyer:profiles!orders_buyer_id_fkey(username, phone), seller:profiles!orders_seller_id_fkey(username, phone)")
+    .eq("id", id)
+    .maybeSingle();
+  const o = data as Order | null;
+  if (!o) notFound();
+  const [{ data: msgs }, { data: review }] = await Promise.all([
+    supabase.from("messages").select("id, sender_id, body, created_at").eq("order_id", id).order("created_at"),
+    supabase.from("reviews").select("rating").eq("order_id", id).maybeSingle(),
+  ]);
+
+  const isBuyer = me.id === o.buyer_id;
+  const isSeller = me.id === o.seller_id;
+  const isAdmin = me.role === "admin";
+  const game = o.listing?.game ?? "";
+  const idx = stepIndex(o.status);
+  const closed = ["completed", "refunded", "cancelled"].includes(o.status);
+  const names = { [o.buyer_id]: `${o.buyer?.username} (acheteur)`, [o.seller_id]: `${o.seller?.username} (vendeur)` };
+  const guaranteeOver = isPast(o.guarantee_ends_at);
+
+  return (
+    <div className="wrap py-10">
+      <Link href={isAdmin && !isBuyer && !isSeller ? "/admin" : "/mon-compte"} className="text-sm text-mute hover:text-cream">← Retour</Link>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <h1 className="h-display text-3xl sm:text-4xl">Commande #{o.number}</h1>
+        <StatusBadge status={o.status} />
+      </div>
+      <p className="mt-2 text-mute">
+        <Link href={`/annonce/${o.listing_id}`} className="text-cream hover:text-gold">{o.listing?.title}</Link> · {gameBySlug(game)?.name} · {fcfa(o.amount)}
+      </p>
+
+      {idx >= 0 && (
+        <ol className="mt-8 grid grid-cols-5 gap-1.5" aria-label="Étapes">
+          {ORDER_STEPS.map((s, i) => (
+            <li key={s} className="space-y-2">
+              <div className={`h-2 rounded-full ${i < idx || o.status === "completed" ? "bg-mint" : i === idx ? "bg-gold" : "bg-white/10"}`} />
+              <p className={`text-xs sm:text-sm ${i <= idx ? "text-cream" : "text-mute"}`}>{STEP_LABEL[s]}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          {/* ===== Ce que je dois faire ===== */}
+          <section className="card p-6">
+            <h2 className="font-display text-xl font-bold">À faire maintenant</h2>
+            <div className="mt-4 space-y-4">
+              {o.status === "awaiting_payment" && isBuyer && (
+                <>
+                  <p>Envoie <b className="text-gold">{fcfa(o.amount)}</b> à PlayMarket, puis indique la référence de la transaction.</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl bg-[#1dc4ff]/12 p-4">
+                      <p className="text-sm text-mute">Wave</p>
+                      <p className="font-display text-xl font-bold">{PAY_NUMBERS.wave || "Numéro bientôt"}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#ff7900]/12 p-4">
+                      <p className="text-sm text-mute">Orange Money</p>
+                      <p className="font-display text-xl font-bold">{PAY_NUMBERS.orange || "Numéro bientôt"}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-mute">Dans le motif du paiement, écris : <b className="text-cream">PlayMarket #{o.number}</b>. Ne paie jamais le vendeur directement.</p>
+                  <PaymentForm order={o.id} />
+                  <ActionButton order={o.id} action="cancel" className="btn-ghost btn-sm" confirm="Annuler cette commande ? L'annonce redeviendra disponible.">Annuler la commande</ActionButton>
+                </>
+              )}
+              {o.status === "awaiting_payment" && !isBuyer && <p className="text-mute">L&apos;acheteur doit payer PlayMarket. Ne livre rien pour l&apos;instant.</p>}
+
+              {o.status === "payment_sent" && (
+                <p className="text-mute">
+                  Paiement déclaré ({o.payment_method === "wave" ? "Wave" : "Orange Money"}, réf. <b className="text-cream">{o.payment_ref}</b>).
+                  L&apos;équipe vérifie qu&apos;il est bien arrivé. {isSeller && "Ne livre rien avant la confirmation."}
+                </p>
+              )}
+
+              {o.status === "paid" && isSeller && (
+                <>
+                  <p>Le paiement est bloqué chez PlayMarket. <b>Envoie les accès du compte dans le chat</b> (e-mail, mot de passe, liaisons), puis clique sur le bouton.</p>
+                  <p className="text-sm text-mute">Tu as 24 h. Tu recevras {fcfa(o.amount - o.commission)} après la garantie.</p>
+                  <ActionButton order={o.id} action="deliver" confirm="Tu as bien envoyé tous les accès dans le chat ?">J&apos;ai livré les accès</ActionButton>
+                </>
+              )}
+              {o.status === "paid" && isBuyer && <p>Ton argent est bloqué en sécurité. Le vendeur doit t&apos;envoyer les accès dans le chat sous 24 h.</p>}
+
+              {o.status === "delivered" && isBuyer && (
+                <>
+                  <p>Les accès sont dans le chat. <b>Sécurise le compte maintenant</b> :</p>
+                  <ul className="space-y-2">
+                    {COMMON_CHECKLIST.map((c) => (
+                      <li key={c}>
+                        <label className="flex cursor-pointer gap-3"><input type="checkbox" className="mt-1 size-5 accent-[#ffc93c]" /> <span>{c}</span></label>
+                      </li>
+                    ))}
+                  </ul>
+                  {GAME_CHECKLIST[game] && <p className="rounded-xl bg-gold/10 p-3 text-sm"><b>{gameBySlug(game)?.name} :</b> {GAME_CHECKLIST[game]}</p>}
+                  <ActionButton order={o.id} action="secure" confirm="Le compte est à toi et sécurisé ? La garantie de 48 h commence maintenant.">J&apos;ai sécurisé le compte</ActionButton>
+                </>
+              )}
+              {o.status === "delivered" && !isBuyer && <p className="text-mute">L&apos;acheteur sécurise le compte. La garantie de 48 h commencera ensuite.</p>}
+
+              {o.status === "secured" && (
+                <p>
+                  Garantie jusqu&apos;au <b className="text-gold">{fmt(o.guarantee_ends_at)}</b>.{" "}
+                  {isBuyer ? "Si quelqu'un essaie de reprendre le compte, signale-le tout de suite." : "Le paiement du vendeur suit la fin de la garantie."}
+                </p>
+              )}
+
+              {o.status === "dispute" && (
+                <p>Litige ouvert : <i className="text-mute">« {o.dispute_reason} »</i>. L&apos;argent reste bloqué. L&apos;équipe regarde les preuves du chat et vous répond ici.</p>
+              )}
+
+              {o.status === "completed" && (
+                <>
+                  <p className="text-mint">Vente terminée le {fmt(o.closed_at)}. {isSeller && `Ton paiement de ${fcfa(o.amount - o.commission)} est envoyé sur ton numéro.`}</p>
+                  {isBuyer && !review && <ReviewForm order={o.id} seller={o.seller_id} />}
+                  {isBuyer && review && <p className="text-mute">Merci pour ton avis ({review.rating}/5).</p>}
+                </>
+              )}
+              {o.status === "refunded" && <p>Commande remboursée à l&apos;acheteur le {fmt(o.closed_at)}.</p>}
+              {o.status === "cancelled" && <p className="text-mute">Commande annulée.</p>}
+
+              {(isBuyer || isSeller) && ["paid", "delivered", "secured"].includes(o.status) && <DisputeForm order={o.id} />}
+            </div>
+          </section>
+
+          {/* ===== Admin ===== */}
+          {isAdmin && !closed && (
+            <section className="rounded-2xl border-2 border-gold/50 p-6">
+              <h2 className="font-display text-xl font-bold text-gold">Admin</h2>
+              <p className="mt-2 text-sm text-mute">
+                Acheteur : {o.buyer?.username} ({o.buyer?.phone ?? "pas de numéro"}) · Vendeur : {o.seller?.username} ({o.seller?.phone ?? "pas de numéro"})
+                <br />Montant {fcfa(o.amount)} · Commission {fcfa(o.commission)} · À payer au vendeur <b className="text-cream">{fcfa(o.amount - o.commission)}</b>
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {["awaiting_payment", "payment_sent"].includes(o.status) && (
+                  <ActionButton order={o.id} action="confirm" confirm={`Tu as vu ${fcfa(o.amount)} arriver sur ton compte (réf. ${o.payment_ref ?? "?"}) ?`}>Confirmer le paiement</ActionButton>
+                )}
+                {(o.status === "dispute" || (o.status === "secured" && guaranteeOver)) && (
+                  <ActionButton order={o.id} action="complete" confirm={`Envoie d'abord ${fcfa(o.amount - o.commission)} au vendeur, puis confirme.`}>Vendeur payé, terminer</ActionButton>
+                )}
+                {o.status !== "awaiting_payment" && (
+                  <ActionButton order={o.id} action="refund" className="btn-coral" confirm={`Rembourse d'abord ${fcfa(o.amount)} à l'acheteur, puis confirme.`}>Rembourser l&apos;acheteur</ActionButton>
+                )}
+                {o.status === "awaiting_payment" && (
+                  <ActionButton order={o.id} action="cancel" className="btn-ghost" confirm="Annuler cette commande ?">Annuler</ActionButton>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <Chat orderId={o.id} me={me.id} names={names} initial={msgs ?? []} open={!closed} />
+      </div>
+    </div>
+  );
+}
