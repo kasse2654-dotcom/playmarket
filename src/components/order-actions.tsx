@@ -29,7 +29,7 @@ export function ActionButton({ order, action, children, className, confirm }: {
   );
 }
 
-export function PaymentForm({ order }: { order: string }) {
+export function PaymentForm({ order, orange }: { order: string; orange: boolean }) {
   const [state, run] = useActionState(orderAction, undefined);
   return (
     <form action={run} className="space-y-4">
@@ -37,7 +37,7 @@ export function PaymentForm({ order }: { order: string }) {
       <input type="hidden" name="action" value="pay" />
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="label">J&apos;ai payé avec</legend>
-        {[["wave", "Wave"], ["orange-money", "Orange Money"]].map(([v, t]) => (
+        {[["wave", "Wave"], ...(orange ? [["orange-money", "Orange Money"]] : [])].map(([v, t]) => (
           <label key={v} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-line px-4 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
             <input type="radio" name="method" value={v} required defaultChecked={v === "wave"} className="accent-[#ffc93c]" /> {t}
           </label>

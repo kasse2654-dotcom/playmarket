@@ -93,13 +93,15 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
                       <p className="text-sm text-mute">Wave</p>
                       <p className="font-display text-xl font-bold">{PAY_NUMBERS.wave || "Numéro bientôt"}</p>
                     </div>
-                    <div className="rounded-xl bg-[#ff7900]/12 p-4">
-                      <p className="text-sm text-mute">Orange Money</p>
-                      <p className="font-display text-xl font-bold">{PAY_NUMBERS.orange || "Numéro bientôt"}</p>
-                    </div>
+                    {PAY_NUMBERS.orange && (
+                      <div className="rounded-xl bg-[#ff7900]/12 p-4">
+                        <p className="text-sm text-mute">Orange Money</p>
+                        <p className="font-display text-xl font-bold">{PAY_NUMBERS.orange}</p>
+                      </div>
+                    )}
                   </div>
                   <p className="text-sm text-mute">Dans le motif du paiement, écris : <b className="text-cream">PlayMarket #{o.number}</b>. Ne paie jamais le vendeur directement.</p>
-                  <PaymentForm order={o.id} />
+                  <PaymentForm order={o.id} orange={Boolean(PAY_NUMBERS.orange)} />
                   <ActionButton order={o.id} action="cancel" className="btn-ghost btn-sm" confirm="Annuler cette commande ? L'annonce redeviendra disponible.">Annuler la commande</ActionButton>
                 </>
               )}

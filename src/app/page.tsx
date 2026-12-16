@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HeroArt } from "@/components/hero-art";
 import { ListingCard } from "@/components/listing-card";
-import { GAMES } from "@/lib/constants";
+import { GAMES, PAY_LABEL, PAY_NUMBERS } from "@/lib/constants";
 import { getListings } from "@/lib/data";
 
 const STEPS = [
   { t: "Choisis un compte", d: "Des annonces de vendeurs vérifiés, avec captures récentes." },
-  { t: "Paie PlayMarket", d: "Par Wave ou Orange Money. L'argent reste bloqué chez nous.", key: true },
+  { t: "Paie PlayMarket", d: `Par ${PAY_LABEL}. L'argent reste bloqué chez nous.`, key: true },
   { t: "Reçois les accès", d: "Le vendeur livre dans le chat PlayMarket, sous 24 h." },
   { t: "Sécurise le compte", d: "Mot de passe, e-mail, numéro : une checklist te guide." },
   { t: "48 h de garantie", d: "Un problème ? On regarde les preuves et tu es remboursé.", key: true },
@@ -59,7 +59,7 @@ export default function Home() {
               <Link href="/vendre" className="btn-ghost">Vendre mon compte</Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-mute">
-              <span>Paiement <b className="text-cream">Wave</b> et <b className="text-cream">Orange Money</b></span>
+              <span>Paiement <b className="text-cream">Wave</b>{PAY_NUMBERS.orange && <> et <b className="text-cream">Orange Money</b></>}</span>
               <span>Commission vendeur <b className="text-cream">8 %</b></span>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { GAMES, WHATSAPP } from "@/lib/constants";
+import { GAMES, PAY_NUMBERS, WHATSAPP } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -32,7 +32,7 @@ export function Footer() {
           <h3 className="mb-3 font-display font-bold">Paiement</h3>
           <div className="flex flex-wrap gap-2">
             <span className="chip">Wave</span>
-            <span className="chip">Orange Money</span>
+            {PAY_NUMBERS.orange && <span className="chip">Orange Money</span>}
           </div>
           {WHATSAPP && (
             <a href={`https://wa.me/${WHATSAPP}`} className="mt-4 inline-block text-sm text-gold hover:underline">

@@ -10,7 +10,7 @@ const rubik = Rubik({ variable: "--font-rubik", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "PlayMarket – Comptes de jeux sans arnaque", template: "%s · PlayMarket" },
   description:
-    "Achète et vends des comptes Free Fire, eFootball, COD Mobile et PUBG Mobile au Sénégal. Ton argent reste bloqué jusqu'à la livraison. Paiement Wave et Orange Money.",
+    "Achète et vends des comptes Free Fire, eFootball, COD Mobile et PUBG Mobile au Sénégal. Ton argent reste bloqué jusqu'à la livraison. Paiement par Wave.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

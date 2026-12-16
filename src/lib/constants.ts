@@ -31,6 +31,7 @@ export const PAY_NUMBERS = {
   wave: process.env.NEXT_PUBLIC_WAVE_NUMBER || "",
   orange: process.env.NEXT_PUBLIC_OM_NUMBER || "",
 };
+export const PAY_LABEL = PAY_NUMBERS.orange ? "Wave ou Orange Money" : "Wave";
 export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "";
 
 export const fcfa = (n: number) =>
