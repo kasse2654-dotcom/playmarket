@@ -4,7 +4,7 @@ import { CATEGORIES, WHATSAPP } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-night">
+    <footer className="mt-28 border-t border-white/10 bg-black/30 backdrop-blur-xl">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />

@@ -13,80 +13,124 @@
   --color-brand-3: #c084fc;
   --color-coral: #fb7185;
   --color-mint: #34d399;
-  --font-display: var(--font-unbounded), "Rubik", system-ui, sans-serif;
-  --font-sans: var(--font-rubik), system-ui, sans-serif;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
 }
 
 :root { color-scheme: dark; }
-html { scroll-padding-top: 88px; }
+html { scroll-padding-top: 110px; }
 body {
-  background:
-    radial-gradient(1000px 560px at 80% -160px, #7c3aed38, transparent 70%),
-    radial-gradient(700px 500px at -10% 15%, #a855f714, transparent 70%),
-    var(--color-ink);
-  background-repeat: no-repeat;
+  background: var(--color-ink);
   color: var(--color-fg);
   font-family: var(--font-sans);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 * { min-width: 0; }
 ::selection { background: var(--color-brand); color: #fff; }
 
-/* Fine grille « écran de jeu » en fond de certaines sections */
-@utility grid-bg {
-  background-image:
-    linear-gradient(#ffffff0a 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
-  background-size: 44px 44px;
+/* ---------- Fond aurore (derrière tout le site, pour que le verre ait de la couleur à flouter) ---------- */
+.aurora { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; background: var(--color-ink); }
+.aurora i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .55; }
+.aurora i:nth-child(1) { width: 55vw; height: 55vw; left: -12vw; top: -18vw; background: #7c3aed; }
+.aurora i:nth-child(2) { width: 42vw; height: 42vw; right: -10vw; top: 8vh; background: #c026d3; opacity: .35; }
+.aurora i:nth-child(3) { width: 48vw; height: 48vw; left: 30vw; top: 55vh; background: #2563eb; opacity: .28; }
+.aurora::after {
+  content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora i:nth-child(1) { animation: drift1 26s ease-in-out infinite alternate; }
+  .aurora i:nth-child(2) { animation: drift2 32s ease-in-out infinite alternate; }
+  .aurora i:nth-child(3) { animation: drift3 38s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(18vw, 14vh) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-22vw, 20vh) scale(.9); } }
+  @keyframes drift3 { to { transform: translate(-16vw, -26vh) scale(1.1); } }
 }
 
-/* Coins coupés façon interface de jeu */
-@utility chamfer {
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+/* ---------- Verre ---------- */
+@utility glass {
+  background: linear-gradient(160deg, #ffffff17, #ffffff08 45%, #ffffff05);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #ffffff14, 0 24px 60px -24px #00000099;
 }
-@utility chamfer-sm {
-  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
-}
-@utility chamfer-lg {
-  clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
+@utility glass-strong {
+  background: linear-gradient(160deg, #ffffff22, #ffffff0d 50%, #ffffff08);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  box-shadow: inset 0 1px 0 #ffffff47, inset 0 0 0 1px #ffffff1f, 0 30px 80px -30px #000000b3;
 }
 
-@utility wrap { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8; }
-@utility h-display { @apply font-display font-bold leading-[1.04] tracking-[-0.025em]; }
+/* Reflet de lumière qui suit le pointeur (variables posées par GlassCard) */
+.spot { position: relative; }
+.spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, -20%), #ffffff1f, transparent 45%);
+  opacity: var(--o, 0); transition: opacity .3s;
+}
+.spot::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, -20%), #d8b4feaa, transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: var(--o, 0); transition: opacity .3s;
+}
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+
+@utility wrap { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8; }
+@utility h-display { @apply font-display font-semibold leading-[1.02] tracking-[-0.045em]; }
 
 @utility btn {
-  @apply chamfer-sm inline-flex min-h-12 items-center justify-center gap-2 px-6 font-semibold transition duration-200 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_3px_#fff] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-3 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-brand {
-  @apply btn text-white hover:brightness-115;
-  background: linear-gradient(180deg, var(--color-brand-2), var(--color-brand) 60%, #6d28d9);
+  @apply btn text-white hover:brightness-110 active:scale-[.98];
+  background: linear-gradient(180deg, #9d5cf6, #7c3aed 55%, #6d28d9);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 0 0 1px #8b5cf6, 0 10px 30px -10px #8b5cf6;
 }
-@utility btn-ghost { @apply btn bg-white/10 text-fg hover:bg-white/18; }
+@utility btn-ghost { @apply btn glass text-fg hover:bg-white/15 active:scale-[.98]; }
 @utility btn-coral { @apply btn bg-coral text-white hover:brightness-110; }
 @utility btn-sm { @apply min-h-10 px-4 text-sm; }
 
-/* Carte avec bordure lumineuse (or vers corail) */
-@utility card {
-  @apply rounded-2xl;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--color-ink-2), var(--color-ink-2)) padding-box,
-    linear-gradient(140deg, #a855f766, #ffffff12 35%, #ffffff0a 65%, #7c3aed40) border-box;
+@utility card { @apply glass rounded-3xl; }
+@utility field {
+  @apply min-h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-base text-fg backdrop-blur placeholder:text-mute/70 focus:border-brand-3 focus:bg-white/8 focus:outline-none;
 }
-@utility field { @apply min-h-12 w-full rounded-xl border border-line bg-night/60 px-4 text-base text-fg placeholder:text-mute/60 focus:border-brand focus:outline-none; }
 @utility label { @apply mb-1.5 block text-sm font-medium text-mute; }
-@utility chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-sm; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-sm ring-1 ring-white/10 ring-inset; }
 
-/* Le seul moment animé : les cartes de la maquette arrivent au chargement */
+/* Bande défilante des jeux */
+.marquee { display: flex; width: max-content; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-card { animation: card .8s cubic-bezier(.2, .8, .2, 1) both; }
-  .hero-step { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .hero-in > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
-  .hero-in > *:nth-child(2) { animation-delay: .08s; }
-  .hero-in > *:nth-child(3) { animation-delay: .16s; }
-  .hero-in > *:nth-child(4) { animation-delay: .24s; }
-  .hero-in > *:nth-child(5) { animation-delay: .32s; }
-  @keyframes card { from { transform: translateY(40px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .marquee { animation: marquee 45s linear infinite; }
+  .marquee-wrap:hover .marquee { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
 }
+
+/* Entrée du hero : une seule séquence au chargement */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero-in > *:nth-child(2) { animation-delay: .07s; }
+  .hero-in > *:nth-child(3) { animation-delay: .14s; }
+  .hero-in > *:nth-child(4) { animation-delay: .21s; }
+  .stage-in { animation: stage 1.2s cubic-bezier(.2, .7, .2, 1) .3s both; }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; filter: blur(6px); } to { transform: none; opacity: 1; filter: none; } }
+  @keyframes stage { from { transform: perspective(1400px) rotateX(18deg) translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* Apparition au défilement : flou → net, enfants en cascade */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal > * { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(10px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1), filter .9s cubic-bezier(.2, .7, .2, 1); }
+  .reveal[data-shown] > * { opacity: 1; transform: none; filter: none; }
+  .reveal[data-shown] > *:nth-child(2) { transition-delay: .08s; }
+  .reveal[data-shown] > *:nth-child(3) { transition-delay: .16s; }
+  .reveal[data-shown] > *:nth-child(4) { transition-delay: .24s; }
+  .reveal[data-shown] > *:nth-child(5) { transition-delay: .32s; }
+  .reveal[data-shown] > *:nth-child(6) { transition-delay: .4s; }
+  /* Titre du hero, mot par mot */
+  .words > span { display: inline-block; animation: word 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms + .1s); }
+  @keyframes word { from { opacity: 0; transform: translateY(.35em); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+}
+/* Texte en dégradé argenté pour les grands titres */
+.silver { background: linear-gradient(180deg, #fff 30%, #c4b5fd 120%); -webkit-background-clip: text; background-clip: text; color: transparent; }

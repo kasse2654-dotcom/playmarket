@@ -8,7 +8,7 @@ async function UserZone() {
   if (!me)
     return (
       <div className="flex items-center gap-2">
-        <Link href="/connexion" className="btn-ghost btn-sm hidden sm:inline-flex">Connexion</Link>
+        <Link href="/connexion" className="btn btn-sm hidden text-mute hover:text-fg sm:inline-flex">Connexion</Link>
         <Link href="/inscription" className="btn-brand btn-sm">Créer un compte</Link>
       </div>
     );
@@ -28,13 +28,13 @@ async function UserZone() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-ink/70 backdrop-blur-xl">
-      <div className="wrap flex h-16 items-center gap-6">
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="glass-strong mx-auto flex h-16 max-w-[1200px] items-center gap-6 rounded-full pl-5 pr-2.5">
         <Logo />
-        <nav className="hidden items-center gap-6 text-sm text-mute md:flex">
-          <Link href="/comptes" className="hover:text-fg">Offres</Link>
-          <Link href="/#comment" className="hover:text-fg">Comment ça marche</Link>
-          <Link href="/vendre" className="hover:text-fg">Vendre</Link>
+        <nav className="hidden items-center gap-1 text-sm text-mute md:flex">
+          <Link href="/comptes" className="rounded-full px-3.5 py-2 transition hover:bg-white/8 hover:text-fg">Offres</Link>
+          <Link href="/#comment" className="rounded-full px-3.5 py-2 transition hover:bg-white/8 hover:text-fg">Comment ça marche</Link>
+          <Link href="/vendre" className="rounded-full px-3.5 py-2 transition hover:bg-white/8 hover:text-fg">Vendre</Link>
         </nav>
         <div className="ml-auto">
           <Suspense fallback={<div className="h-10 w-32" />}>
