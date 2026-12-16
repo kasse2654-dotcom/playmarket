@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { requireMe } from "@/lib/auth";
 import { COMMON_CHECKLIST, GAME_CHECKLIST } from "@/lib/checklists";
 import { fcfa, gameBySlug, isPast, ORDER_STEPS, PAY_NUMBERS } from "@/lib/constants";
-import { createClient } from "@/lib/supabase/server";
+import { sql } from "@/lib/db";
 import type { Order } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Commande" };
@@ -29,19 +29,25 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const me = await requireMe(`/commande/${id}`);
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("orders")
-    .select("*, listing:listings(id, title, game, images), buyer:profiles!orders_buyer_id_fkey(username, phone), seller:profiles!orders_seller_id_fkey(username, phone)")
-    .eq("id", id)
-    .maybeSingle();
-  const o = data as Order | null;
-  if (!o) notFound();
-  const [{ data: msgs }, { data: review }] = await Promise.all([
-    supabase.from("messages").select("id, sender_id, body, created_at").eq("order_id", id).order("created_at"),
-    supabase.from("reviews").select("rating").eq("order_id", id).maybeSingle(),
+  const [row] = await sql`
+    select o.*, l.title, l.game, b.username as buyer_username, b.phone as buyer_phone,
+      s.username as seller_username, s.phone as seller_phone
+    from orders o join listings l on l.id = o.listing_id
+    join users b on b.id = o.buyer_id join users s on s.id = o.seller_id
+    where o.id = ${id}`;
+  if (!row) notFound();
+  const o = {
+    ...row,
+    listing: { id: row.listing_id, title: row.title, game: row.game, images: [] },
+    buyer: { username: row.buyer_username, phone: row.buyer_phone },
+    seller: { username: row.seller_username, phone: row.seller_phone },
+  } as unknown as Order;
+  if (o.buyer_id !== me.id && o.seller_id !== me.id && me.role !== "admin") notFound();
+  const [msgs, reviews] = await Promise.all([
+    sql`select id::int, sender_id, body, created_at from messages where order_id = ${id} order by id`,
+    sql`select rating from reviews where order_id = ${id}`,
   ]);
-
+  const review = reviews[0] as { rating: number } | undefined;
   const isBuyer = me.id === o.buyer_id;
   const isSeller = me.id === o.seller_id;
   const isAdmin = me.role === "admin";
@@ -182,7 +188,7 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
           )}
         </div>
 
-        <Chat orderId={o.id} me={me.id} names={names} initial={msgs ?? []} open={!closed} />
+        <Chat orderId={o.id} me={me.id} names={names} initial={msgs as never} open={!closed} status={o.status} />
       </div>
     </div>
   );

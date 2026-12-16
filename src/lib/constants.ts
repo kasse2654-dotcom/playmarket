@@ -36,9 +36,6 @@ export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "";
 export const fcfa = (n: number) =>
   new Intl.NumberFormat("fr-FR").format(n).replace(/ | /g, " ") + " FCFA";
 
-export const imageUrl = (path: string) =>
-  path.startsWith("http")
-    ? path
-    : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listing-images/${path}`;
+export const imageUrl = (url: string) => url;
 
 export const isPast = (d: string | null) => (d ? new Date(d).getTime() < Date.now() : false);

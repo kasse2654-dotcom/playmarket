@@ -29,13 +29,13 @@ export default async function Page() {
           <>
             <h2 className="font-display text-2xl font-bold">Étape 1 : vérifie ton identité</h2>
             <p className="mb-6 mt-2 text-mute">Une seule fois. Les acheteurs voient le badge « Vérifié » sur tes annonces.</p>
-            <VerificationForm userId={me.id} />
+            <VerificationForm />
           </>
         ) : (
           <>
             {me.seller_status === "pending" && (
               <p className="mb-6 rounded-xl bg-gold/15 px-4 py-3 text-sm text-gold">
-                Ta pièce d&apos;identité est en vérification. Tu peux déjà préparer ton annonce : elle sera publiée après validation.
+                Ta pièce d&apos;identité est en vérification. Tu peux déjà publier ton annonce : elle sera mise en ligne après validation.
               </p>
             )}
             <h2 className="mb-6 font-display text-2xl font-bold">Nouvelle annonce</h2>

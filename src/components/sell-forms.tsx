@@ -10,14 +10,17 @@ function Msg({ s }: { s?: { error?: string; ok?: string } }) {
   return <p role="status" className={`rounded-xl px-4 py-3 text-sm ${s.error ? "bg-coral/15 text-coral" : "bg-mint/15 text-mint"}`}>{s.error ?? s.ok}</p>;
 }
 
-export function VerificationForm({ userId }: { userId: string }) {
+export function VerificationForm() {
   const [state, action] = useActionState(requestVerification, undefined);
   if (state?.ok) return <Msg s={state} />;
   return (
     <form action={action} className="space-y-5">
       <div><label className="label" htmlFor="full_name">Nom complet (comme sur la pièce)</label><input id="full_name" name="full_name" required className="field" /></div>
-      <Uploader bucket="id-docs" name="doc_path" userId={userId} max={1} label="Photo de ta carte d'identité ou passeport"
-        hint="Seule l'équipe PlayMarket la voit. Elle sert à bloquer les arnaqueurs." />
+      <div>
+        <label className="label" htmlFor="doc">Photo de ta carte d&apos;identité ou passeport</label>
+        <input id="doc" name="doc" type="file" accept="image/*" required className="field py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-gold file:px-3 file:py-1.5 file:font-semibold file:text-plum" />
+        <p className="mt-2 text-xs text-mute">Seule l&apos;équipe PlayMarket la voit. Elle sert à bloquer les arnaqueurs. 3 Mo maximum.</p>
+      </div>
       <Msg s={state} />
       <SubmitButton>Envoyer ma demande</SubmitButton>
     </form>
@@ -57,7 +60,7 @@ export function ListingForm({ userId }: { userId: string }) {
       </div>
       <div><label className="label" htmlFor="highlights">Points forts (un par ligne, 6 maximum)</label><textarea id="highlights" name="highlights" rows={3} className="field py-3" placeholder={"Skin Dragon Bleu\nArme évolutive AK\nLié à un Gmail dédié"} /></div>
       <div><label className="label" htmlFor="description">Description</label><textarea id="description" name="description" rows={5} maxLength={2000} className="field py-3" placeholder="Ce qui est inclus, comment le compte est lié (Gmail, Facebook, Konami ID…)" /></div>
-      <Uploader bucket="listing-images" name="images" userId={userId} label="Captures du compte (6 maximum)" hint="Captures récentes : pseudo, niveau, skins, inventaire. La première sert de photo principale." />
+      <Uploader name="images" userId={userId} label="Captures du compte (6 maximum)" hint="Captures récentes : pseudo, niveau, skins, inventaire. La première sert de photo principale." />
       <Msg s={state} />
       <SubmitButton pendingText="Publication…">Publier l&apos;annonce</SubmitButton>
       <p className="text-xs text-mute">L&apos;équipe PlayMarket vérifie chaque annonce avant de la mettre en ligne.</p>

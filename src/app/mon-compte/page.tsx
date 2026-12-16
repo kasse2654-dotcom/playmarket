@@ -4,7 +4,8 @@ import { signOut } from "@/app/actions";
 import { StatusBadge } from "@/components/status-badge";
 import { requireMe } from "@/lib/auth";
 import { fcfa, gameBySlug } from "@/lib/constants";
-import { createClient } from "@/lib/supabase/server";
+import { sql } from "@/lib/db";
+import { getOrdersFor } from "@/lib/data";
 import type { Listing, Order } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Mon espace" };
@@ -29,16 +30,14 @@ function OrderRow({ o, role }: { o: Order; role: "achat" | "vente" }) {
 export default async function Page({ searchParams }: PageProps<"/mon-compte">) {
   const me = await requireMe();
   const { publie } = await searchParams;
-  const supabase = await createClient();
-  const sel = "*, listing:listings(id, title, game, images)";
-  const [{ data: buys }, { data: sales }, { data: listings }] = await Promise.all([
-    supabase.from("orders").select(sel).eq("buyer_id", me.id).order("created_at", { ascending: false }),
-    supabase.from("orders").select(sel).eq("seller_id", me.id).order("created_at", { ascending: false }),
-    supabase.from("listings").select("id, title, game, price, status").eq("seller_id", me.id).order("created_at", { ascending: false }),
+  const [buys, sales, listings] = await Promise.all([
+    getOrdersFor(me.id, "buyer"),
+    getOrdersFor(me.id, "seller"),
+    sql`select id, title, game, price, status from listings where seller_id = ${me.id} order by created_at desc`,
   ]);
-  const b = (buys ?? []) as Order[];
-  const s = (sales ?? []) as Order[];
-  const l = (listings ?? []) as Pick<Listing, "id" | "title" | "game" | "price" | "status">[];
+  const b = buys as unknown as Order[];
+  const s = sales as unknown as Order[];
+  const l = listings as unknown as Pick<Listing, "id" | "title" | "game" | "price" | "status">[];
   const earned = s.filter((o) => o.status === "completed").reduce((t, o) => t + o.amount - o.commission, 0);
 
   return (
