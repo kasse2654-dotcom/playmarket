@@ -18,7 +18,7 @@ export function VerificationForm() {
       <div><label className="label" htmlFor="full_name">Nom complet (comme sur la pièce)</label><input id="full_name" name="full_name" required className="field" /></div>
       <div>
         <label className="label" htmlFor="doc">Photo de ta carte d&apos;identité ou passeport</label>
-        <input id="doc" name="doc" type="file" accept="image/*" required className="field py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-gold file:px-3 file:py-1.5 file:font-semibold file:text-plum" />
+        <input id="doc" name="doc" type="file" accept="image/*" required className="field py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:font-semibold file:text-white" />
         <p className="mt-2 text-xs text-mute">Seule l&apos;équipe PlayMarket la voit. Elle sert à bloquer les arnaqueurs. 3 Mo maximum.</p>
       </div>
       <Msg s={state} />
@@ -55,7 +55,7 @@ export function ListingForm({ userId }: { userId: string }) {
         <div>
           <label className="label" htmlFor="price">Prix (FCFA)</label>
           <input id="price" name="price" type="number" min={500} step={500} required inputMode="numeric" className="field" onChange={(e) => setPrice(Number(e.target.value) || 0)} />
-          {price >= 500 && <p className="mt-1.5 text-xs text-mute">Tu recevras <b className="text-gold">{fcfa(price - commissionOf(price))}</b> (commission {fcfa(commissionOf(price))}).</p>}
+          {price >= 500 && <p className="mt-1.5 text-xs text-mute">Tu recevras <b className="text-brand">{fcfa(price - commissionOf(price))}</b> (commission {fcfa(commissionOf(price))}).</p>}
         </div>
       </div>
       <div><label className="label" htmlFor="highlights">Points forts (un par ligne, 6 maximum)</label><textarea id="highlights" name="highlights" rows={3} className="field py-3" placeholder={"Skin Dragon Bleu\nArme évolutive AK\nLié à un Gmail dédié"} /></div>

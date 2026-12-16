@@ -4,7 +4,7 @@ import { ListingCard } from "@/components/listing-card";
 import { GAMES, gameBySlug } from "@/lib/constants";
 import { getListings } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Comptes à vendre" };
+export const metadata: Metadata = { title: "Offres" };
 
 export default async function Page({ searchParams }: PageProps<"/comptes">) {
   const sp = await searchParams;
@@ -21,11 +21,11 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
     return s ? `/comptes?${s}` : "/comptes";
   };
   const chip = (active: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition ${active ? "bg-gold text-plum" : "bg-plum-2 text-cream ring-1 ring-line hover:ring-gold/50"}`;
+    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition ${active ? "bg-brand text-white" : "bg-ink-2 text-fg ring-1 ring-line hover:ring-brand/50"}`;
   return (
     <div className="wrap py-10">
-      <h1 className="h-display text-4xl">{game ? `Comptes ${gameBySlug(game)?.name}` : "Tous les comptes"}</h1>
-      <p className="mt-2 text-mute">Chaque achat est protégé : ton argent reste bloqué jusqu&apos;à la fin de la garantie.</p>
+      <h1 className="h-display text-4xl">{game ? `Offres ${gameBySlug(game)?.name}` : "Toutes les offres"}</h1>
+      <p className="mt-2 text-mute">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
 
       <form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/comptes">
         {game && <input type="hidden" name="jeu" value={game} />}
@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
           <option value="prix-asc">Prix croissant</option>
           <option value="prix-desc">Prix décroissant</option>
         </select>
-        <button className="btn-gold">Rechercher</button>
+        <button className="btn-brand">Rechercher</button>
       </form>
 
       <nav className="mt-5 flex flex-wrap gap-2" aria-label="Jeux">
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
           <div className="card p-10 text-center">
             <p className="font-display text-xl font-bold">Aucune annonce pour l&apos;instant</p>
             <p className="mt-2 text-mute">Reviens bientôt, ou publie la tienne.</p>
-            <Link href="/vendre" className="btn-gold mt-5">Vendre un compte</Link>
+            <Link href="/vendre" className="btn-brand mt-5">Vendre un compte</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

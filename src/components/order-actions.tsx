@@ -14,14 +14,14 @@ export function ActionButton({ order, action, children, className, confirm }: {
   const [state, run] = useActionState(orderAction, undefined);
   const [ask, setAsk] = useState(false);
   if (confirm && !ask)
-    return <button type="button" className={className ?? "btn-gold"} onClick={() => setAsk(true)}>{children}</button>;
+    return <button type="button" className={className ?? "btn-brand"} onClick={() => setAsk(true)}>{children}</button>;
   return (
     <form action={run} className="space-y-2">
       <input type="hidden" name="order" value={order} />
       <input type="hidden" name="action" value={action} />
       {confirm && <p className="text-sm text-mute">{confirm}</p>}
       <div className="flex flex-wrap gap-2">
-        <SubmitButton className={className ?? "btn-gold"}>{confirm ? "Oui, confirmer" : children}</SubmitButton>
+        <SubmitButton className={className ?? "btn-brand"}>{confirm ? "Oui, confirmer" : children}</SubmitButton>
         {confirm && <button type="button" className="btn-ghost" onClick={() => setAsk(false)}>Annuler</button>}
       </div>
       <Msg s={state} />
@@ -38,8 +38,8 @@ export function PaymentForm({ order, orange }: { order: string; orange: boolean 
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="label">J&apos;ai payé avec</legend>
         {[["wave", "Wave"], ...(orange ? [["orange-money", "Orange Money"]] : [])].map(([v, t]) => (
-          <label key={v} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-line px-4 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
-            <input type="radio" name="method" value={v} required defaultChecked={v === "wave"} className="accent-[#ffc93c]" /> {t}
+          <label key={v} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-line px-4 has-[:checked]:border-brand has-[:checked]:bg-brand/10">
+            <input type="radio" name="method" value={v} required defaultChecked={v === "wave"} className="accent-[#7c3aed]" /> {t}
           </label>
         ))}
       </fieldset>
@@ -85,7 +85,7 @@ export function ReviewForm({ order, seller }: { order: string; seller: string })
       <div className="flex gap-1" role="radiogroup" aria-label="Note">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} sur 5`} onClick={() => setRating(n)}
-            className={`grid size-11 place-items-center rounded-xl text-2xl ${n <= rating ? "text-gold" : "text-white/25"}`}>★</button>
+            className={`grid size-11 place-items-center rounded-xl text-2xl ${n <= rating ? "text-brand" : "text-white/25"}`}>★</button>
         ))}
       </div>
       <textarea name="comment" rows={2} maxLength={500} className="field py-3" placeholder="Une phrase sur ton achat (facultatif)" aria-label="Commentaire" />

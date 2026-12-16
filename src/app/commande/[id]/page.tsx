@@ -59,21 +59,21 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
 
   return (
     <div className="wrap py-10">
-      <Link href={isAdmin && !isBuyer && !isSeller ? "/admin" : "/mon-compte"} className="text-sm text-mute hover:text-cream">← Retour</Link>
+      <Link href={isAdmin && !isBuyer && !isSeller ? "/admin" : "/mon-compte"} className="text-sm text-mute hover:text-fg">← Retour</Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="h-display text-3xl sm:text-4xl">Commande #{o.number}</h1>
         <StatusBadge status={o.status} />
       </div>
       <p className="mt-2 text-mute">
-        <Link href={`/annonce/${o.listing_id}`} className="text-cream hover:text-gold">{o.listing?.title}</Link> · {gameBySlug(game)?.name} · {fcfa(o.amount)}
+        <Link href={`/annonce/${o.listing_id}`} className="text-fg hover:text-brand">{o.listing?.title}</Link> · {gameBySlug(game)?.name} · {fcfa(o.amount)}
       </p>
 
       {idx >= 0 && (
         <ol className="mt-8 grid grid-cols-5 gap-1.5" aria-label="Étapes">
           {ORDER_STEPS.map((s, i) => (
             <li key={s} className="space-y-2">
-              <div className={`h-2 rounded-full ${i < idx || o.status === "completed" ? "bg-mint" : i === idx ? "bg-gold" : "bg-white/10"}`} />
-              <p className={`text-xs sm:text-sm ${i <= idx ? "text-cream" : "text-mute"}`}>{STEP_LABEL[s]}</p>
+              <div className={`h-2 rounded-full ${i < idx || o.status === "completed" ? "bg-mint" : i === idx ? "bg-brand" : "bg-white/10"}`} />
+              <p className={`text-xs sm:text-sm ${i <= idx ? "text-fg" : "text-mute"}`}>{STEP_LABEL[s]}</p>
             </li>
           ))}
         </ol>
@@ -87,7 +87,7 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
             <div className="mt-4 space-y-4">
               {o.status === "awaiting_payment" && isBuyer && (
                 <>
-                  <p>Envoie <b className="text-gold">{fcfa(o.amount)}</b> à PlayMarket, puis indique la référence de la transaction.</p>
+                  <p>Envoie <b className="text-brand">{fcfa(o.amount)}</b> à PlayMarket, puis indique la référence de la transaction.</p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl bg-[#1dc4ff]/12 p-4">
                       <p className="text-sm text-mute">Wave</p>
@@ -100,7 +100,7 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
                       </div>
                     )}
                   </div>
-                  <p className="text-sm text-mute">Dans le motif du paiement, écris : <b className="text-cream">PlayMarket #{o.number}</b>. Ne paie jamais le vendeur directement.</p>
+                  <p className="text-sm text-mute">Dans le motif du paiement, écris : <b className="text-fg">PlayMarket #{o.number}</b>. Ne paie jamais le vendeur directement.</p>
                   <PaymentForm order={o.id} orange={Boolean(PAY_NUMBERS.orange)} />
                   <ActionButton order={o.id} action="cancel" className="btn-ghost btn-sm" confirm="Annuler cette commande ? L'annonce redeviendra disponible.">Annuler la commande</ActionButton>
                 </>
@@ -109,7 +109,7 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
 
               {o.status === "payment_sent" && (
                 <p className="text-mute">
-                  Paiement déclaré ({o.payment_method === "wave" ? "Wave" : "Orange Money"}, réf. <b className="text-cream">{o.payment_ref}</b>).
+                  Paiement déclaré ({o.payment_method === "wave" ? "Wave" : "Orange Money"}, réf. <b className="text-fg">{o.payment_ref}</b>).
                   L&apos;équipe vérifie qu&apos;il est bien arrivé. {isSeller && "Ne livre rien avant la confirmation."}
                 </p>
               )}
@@ -129,11 +129,11 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
                   <ul className="space-y-2">
                     {COMMON_CHECKLIST.map((c) => (
                       <li key={c}>
-                        <label className="flex cursor-pointer gap-3"><input type="checkbox" className="mt-1 size-5 accent-[#ffc93c]" /> <span>{c}</span></label>
+                        <label className="flex cursor-pointer gap-3"><input type="checkbox" className="mt-1 size-5 accent-[#7c3aed]" /> <span>{c}</span></label>
                       </li>
                     ))}
                   </ul>
-                  {GAME_CHECKLIST[game] && <p className="rounded-xl bg-gold/10 p-3 text-sm"><b>{gameBySlug(game)?.name} :</b> {GAME_CHECKLIST[game]}</p>}
+                  {GAME_CHECKLIST[game] && <p className="rounded-xl bg-brand/10 p-3 text-sm"><b>{gameBySlug(game)?.name} :</b> {GAME_CHECKLIST[game]}</p>}
                   <ActionButton order={o.id} action="secure" confirm="Le compte est à toi et sécurisé ? La garantie de 48 h commence maintenant.">J&apos;ai sécurisé le compte</ActionButton>
                 </>
               )}
@@ -141,7 +141,7 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
 
               {o.status === "secured" && (
                 <p>
-                  Garantie jusqu&apos;au <b className="text-gold">{fmt(o.guarantee_ends_at)}</b>.{" "}
+                  Garantie jusqu&apos;au <b className="text-brand">{fmt(o.guarantee_ends_at)}</b>.{" "}
                   {isBuyer ? "Si quelqu'un essaie de reprendre le compte, signale-le tout de suite." : "Le paiement du vendeur suit la fin de la garantie."}
                 </p>
               )}
@@ -166,11 +166,11 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
 
           {/* ===== Admin ===== */}
           {isAdmin && !closed && (
-            <section className="rounded-2xl border-2 border-gold/50 p-6">
-              <h2 className="font-display text-xl font-bold text-gold">Admin</h2>
+            <section className="rounded-2xl border-2 border-brand/50 p-6">
+              <h2 className="font-display text-xl font-bold text-brand">Admin</h2>
               <p className="mt-2 text-sm text-mute">
                 Acheteur : {o.buyer?.username} ({o.buyer?.phone ?? "pas de numéro"}) · Vendeur : {o.seller?.username} ({o.seller?.phone ?? "pas de numéro"})
-                <br />Montant {fcfa(o.amount)} · Commission {fcfa(o.commission)} · À payer au vendeur <b className="text-cream">{fcfa(o.amount - o.commission)}</b>
+                <br />Montant {fcfa(o.amount)} · Commission {fcfa(o.commission)} · À payer au vendeur <b className="text-fg">{fcfa(o.amount - o.commission)}</b>
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {["awaiting_payment", "payment_sent"].includes(o.status) && (

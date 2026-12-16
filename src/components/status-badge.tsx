@@ -1,11 +1,11 @@
 import { ORDER_STATUS } from "@/lib/constants";
 
 const tones = {
-  wait: "bg-gold/15 text-gold",
+  wait: "bg-brand/15 text-brand",
   ok: "bg-mint/15 text-mint",
   warn: "bg-coral/20 text-coral",
   bad: "bg-white/10 text-mute",
-  done: "bg-mint text-plum",
+  done: "bg-mint text-ink",
 };
 
 export function StatusBadge({ status }: { status: string }) {

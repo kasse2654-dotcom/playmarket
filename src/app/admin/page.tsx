@@ -28,7 +28,7 @@ function OrderLine({ o }: { o: Order }) {
       <span className="font-display text-mute">#{o.number}</span>
       <span className="flex-1">{o.listing?.title}</span>
       <StatusBadge status={o.status} />
-      <span className="font-display font-bold text-gold">{fcfa(o.amount)}</span>
+      <span className="font-display font-bold text-brand">{fcfa(o.amount)}</span>
     </Link>
   );
 }
@@ -58,7 +58,7 @@ export default async function Page() {
     <div className="wrap space-y-6 py-10">
       <h1 className="h-display text-4xl">Tableau admin</h1>
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card p-5"><p className="text-sm text-mute">Argent bloqué (doit être sur ton compte)</p><p className="mt-1 font-display text-3xl font-bold text-gold">{fcfa(blocked)}</p></div>
+        <div className="card p-5"><p className="text-sm text-mute">Argent bloqué (doit être sur ton compte)</p><p className="mt-1 font-display text-3xl font-bold text-brand">{fcfa(blocked)}</p></div>
         <div className="card p-5"><p className="text-sm text-mute">Commissions gagnées</p><p className="mt-1 font-display text-3xl font-bold text-mint">{fcfa(earned)}</p></div>
         <div className="card p-5"><p className="text-sm text-mute">Ventes terminées</p><p className="mt-1 font-display text-3xl font-bold">{done.length}</p></div>
       </div>
@@ -72,12 +72,12 @@ export default async function Page() {
           {pend.map((l) => (
             <div key={l.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/4 px-3 py-2.5">
               <span className="text-sm text-mute">{gameBySlug(l.game)?.name}</span>
-              <Link href={`/annonce/${l.id}`} className="flex-1 hover:text-gold">{l.title}</Link>
+              <Link href={`/annonce/${l.id}`} className="flex-1 hover:text-brand">{l.title}</Link>
               <span className="text-sm text-mute">{l.seller?.username} {l.seller?.seller_status === "verified" ? "✓" : "(non vérifié)"} · {l.images.length} photo(s)</span>
-              <span className="font-display font-bold text-gold">{fcfa(l.price)}</span>
+              <span className="font-display font-bold text-brand">{fcfa(l.price)}</span>
               <form action={adminListing} className="flex gap-2">
                 <input type="hidden" name="id" value={l.id} />
-                <button name="status" value="active" className="btn-gold btn-sm">Publier</button>
+                <button name="status" value="active" className="btn-brand btn-sm">Publier</button>
                 <button name="status" value="rejected" className="btn-ghost btn-sm">Refuser</button>
               </form>
             </div>
@@ -90,10 +90,10 @@ export default async function Page() {
           {docs.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/4 px-3 py-2.5">
               <span className="flex-1"><b>{s.username}</b> · {s.full_name} · {s.phone}</span>
-              {s.has_doc && <a href={`/api/admin/piece/${s.id}`} target="_blank" rel="noopener" className="text-sm text-gold hover:underline">Voir la pièce</a>}
+              {s.has_doc && <a href={`/api/admin/piece/${s.id}`} target="_blank" rel="noopener" className="text-sm text-brand hover:underline">Voir la pièce</a>}
               <form action={adminSeller} className="flex gap-2">
                 <input type="hidden" name="id" value={s.id} />
-                <button name="status" value="verified" className="btn-gold btn-sm">Vérifier</button>
+                <button name="status" value="verified" className="btn-brand btn-sm">Vérifier</button>
                 <button name="status" value="none" className="btn-ghost btn-sm">Refuser</button>
                 <button name="status" value="banned" className="btn-coral btn-sm">Bannir</button>
               </form>

@@ -20,7 +20,7 @@ function OrderRow({ o, role }: { o: Order; role: "achat" | "vente" }) {
       <span className="font-display text-mute">#{o.number}</span>
       <span className="flex-1 font-medium">{o.listing?.title}</span>
       <StatusBadge status={o.status} />
-      <span className="w-32 text-right font-display font-bold text-gold">
+      <span className="w-32 text-right font-display font-bold text-brand">
         {fcfa(role === "vente" ? o.amount - o.commission : o.amount)}
       </span>
     </Link>
@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: PageProps<"/mon-compte">) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/vendre" className="btn-gold">Nouvelle annonce</Link>
+          <Link href="/vendre" className="btn-brand">Nouvelle annonce</Link>
           <form action={signOut}><button className="btn-ghost">Déconnexion</button></form>
         </div>
       </div>
@@ -66,7 +66,7 @@ export default async function Page({ searchParams }: PageProps<"/mon-compte">) {
 
       <section className="card mt-8 p-4 sm:p-6">
         <h2 className="mb-2 font-display text-xl font-bold">Mes achats</h2>
-        {b.length ? b.map((o) => <OrderRow key={o.id} o={o} role="achat" />) : <p className="px-4 py-3 text-mute">Aucun achat. <Link href="/comptes" className="text-gold hover:underline">Voir les comptes</Link></p>}
+        {b.length ? b.map((o) => <OrderRow key={o.id} o={o} role="achat" />) : <p className="px-4 py-3 text-mute">Aucun achat. <Link href="/comptes" className="text-brand hover:underline">Voir les comptes</Link></p>}
       </section>
 
       <section className="card mt-6 p-4 sm:p-6">
@@ -81,9 +81,9 @@ export default async function Page({ searchParams }: PageProps<"/mon-compte">) {
             <span className="text-sm text-mute">{gameBySlug(x.game)?.name}</span>
             <span className="flex-1 font-medium">{x.title}</span>
             <span className="rounded-full bg-white/8 px-3 py-1 text-xs">{LISTING_STATUS[x.status] ?? x.status}</span>
-            <span className="w-32 text-right font-display font-bold text-gold">{fcfa(x.price)}</span>
+            <span className="w-32 text-right font-display font-bold text-brand">{fcfa(x.price)}</span>
           </Link>
-        )) : <p className="px-4 py-3 text-mute">Aucune annonce. <Link href="/vendre" className="text-gold hover:underline">Publier</Link></p>}
+        )) : <p className="px-4 py-3 text-mute">Aucune annonce. <Link href="/vendre" className="text-brand hover:underline">Publier</Link></p>}
       </section>
     </div>
   );

@@ -9,15 +9,15 @@ async function UserZone() {
     return (
       <div className="flex items-center gap-2">
         <Link href="/connexion" className="btn-ghost btn-sm hidden sm:inline-flex">Connexion</Link>
-        <Link href="/inscription" className="btn-gold btn-sm">Créer un compte</Link>
+        <Link href="/inscription" className="btn-brand btn-sm">Créer un compte</Link>
       </div>
     );
   return (
     <div className="flex items-center gap-2">
       {me.role === "admin" && <Link href="/admin" className="btn-ghost btn-sm">Admin</Link>}
       <Link href="/vendre" className="btn-ghost btn-sm hidden sm:inline-flex">Vendre</Link>
-      <Link href="/mon-compte" className="btn-gold btn-sm">
-        <span className="grid size-6 place-items-center rounded-full bg-plum text-xs text-gold">
+      <Link href="/mon-compte" className="btn-brand btn-sm">
+        <span className="grid size-6 place-items-center rounded-full bg-ink text-xs text-brand">
           {me.username.slice(0, 1).toUpperCase()}
         </span>
         Mon espace
@@ -28,13 +28,13 @@ async function UserZone() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-plum/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-ink/70 backdrop-blur-xl">
       <div className="wrap flex h-16 items-center gap-6">
         <Logo />
         <nav className="hidden items-center gap-6 text-sm text-mute md:flex">
-          <Link href="/comptes" className="hover:text-cream">Comptes</Link>
-          <Link href="/#comment" className="hover:text-cream">Comment ça marche</Link>
-          <Link href="/vendre" className="hover:text-cream">Vendre</Link>
+          <Link href="/comptes" className="hover:text-fg">Offres</Link>
+          <Link href="/#comment" className="hover:text-fg">Comment ça marche</Link>
+          <Link href="/vendre" className="hover:text-fg">Vendre</Link>
         </nav>
         <div className="ml-auto">
           <Suspense fallback={<div className="h-10 w-32" />}>

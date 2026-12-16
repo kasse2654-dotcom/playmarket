@@ -1,7 +1,7 @@
 "use client";
 import { useFormStatus } from "react-dom";
 
-export function SubmitButton({ children, className = "btn-gold", pendingText = "Patiente…" }: { children: React.ReactNode; className?: string; pendingText?: string }) {
+export function SubmitButton({ children, className = "btn-brand", pendingText = "Patiente…" }: { children: React.ReactNode; className?: string; pendingText?: string }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={className} disabled={pending}>

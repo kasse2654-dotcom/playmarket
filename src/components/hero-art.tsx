@@ -1,52 +1,81 @@
-// Illustration du séquestre : acheteur → coffre PlayMarket → vendeur.
+// Maquette illustrative de l'accueil : une offre, son vendeur vérifié et le suivi de commande.
+// Les cartes arrivent l'une après l'autre au chargement (une seule fois).
 export function HeroArt() {
   return (
-    <svg viewBox="0 0 560 440" className="h-auto w-full" role="img" aria-label="L'acheteur paie, l'argent est bloqué dans le coffre PlayMarket, puis le vendeur est payé">
-      <defs>
-        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff5e6" />
-          <stop offset="1" stopColor="#d9c7ae" />
-        </linearGradient>
-      </defs>
-      <circle cx="284" cy="250" r="190" fill="#ffc93c" opacity=".08" />
-      <ellipse cx="280" cy="410" rx="240" ry="16" fill="#000" opacity=".35" />
-      <g transform="translate(26 92) rotate(-7)">
-        <rect x="8" y="10" width="136" height="260" rx="24" fill="#000" opacity=".35" />
-        <rect width="136" height="260" rx="24" fill="#12081b" />
-        <rect x="8" y="10" width="120" height="240" rx="18" fill="#ffc93c" />
-        <rect x="8" y="10" width="120" height="96" rx="18" fill="#ffdb7a" />
-        <text x="68" y="50" textAnchor="middle" fontFamily="var(--font-chakra)" fontWeight="700" fontSize="15" fill="#1c0d29">Acheteur</text>
-        <text x="68" y="82" textAnchor="middle" fontFamily="var(--font-chakra)" fontWeight="700" fontSize="22" fill="#1c0d29">35 000 F</text>
-        <rect x="22" y="128" width="92" height="38" rx="11" fill="#1c0d29" />
-        <text x="68" y="152" textAnchor="middle" fontFamily="var(--font-rubik)" fontWeight="700" fontSize="13" fill="#ffc93c">Payer</text>
-        <rect x="22" y="184" width="92" height="8" rx="4" fill="#1c0d29" opacity=".2" />
-        <rect x="22" y="200" width="64" height="8" rx="4" fill="#1c0d29" opacity=".2" />
-      </g>
-      <g transform="translate(398 92) rotate(7)">
-        <rect x="8" y="10" width="136" height="260" rx="24" fill="#000" opacity=".35" />
-        <rect width="136" height="260" rx="24" fill="#12081b" />
-        <rect x="8" y="10" width="120" height="240" rx="18" fill="#ff4d6d" />
-        <rect x="18" y="22" width="100" height="112" rx="13" fill="#ff8099" />
-        <circle cx="68" cy="62" r="22" fill="#1c0d29" />
-        <path d="M44 120c5-22 43-22 48 0z" fill="#1c0d29" />
-        <text x="68" y="160" textAnchor="middle" fontFamily="var(--font-chakra)" fontWeight="700" fontSize="15" fill="#fff">Vendeur</text>
-        <text x="68" y="182" textAnchor="middle" fontFamily="var(--font-rubik)" fontSize="12" fill="#fff">Équipe 3 200</text>
-        <rect x="22" y="198" width="92" height="30" rx="10" fill="#fff" />
-        <text x="68" y="218" textAnchor="middle" fontFamily="var(--font-rubik)" fontWeight="700" fontSize="12" fill="#ff4d6d">Payé à 48 h</text>
-      </g>
-      <path d="M172 190 C205 168 222 168 236 176" fill="none" stroke="#ffc93c" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12" />
-      <path d="M330 290 C360 312 382 312 404 296" fill="none" stroke="#ff4d6d" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12" />
-      <g className="float">
-        <rect x="204" y="168" width="160" height="176" rx="22" fill="#000" opacity=".4" transform="translate(8 12)" />
-        <rect x="204" y="168" width="160" height="176" rx="22" fill="url(#steel)" />
-        <rect x="218" y="186" width="132" height="144" rx="15" fill="#e6d6bd" />
-        <circle cx="284" cy="258" r="44" fill="#1c0d29" />
-        <circle cx="284" cy="258" r="31" fill="#ffc93c" />
-        <circle cx="284" cy="258" r="10" fill="#1c0d29" />
-        <path d="M284 227v-8M284 297v-8M253 258h-8M323 258h-8" stroke="#1c0d29" strokeWidth="5" strokeLinecap="round" />
-        <rect x="222" y="140" width="124" height="32" rx="16" fill="#1c0d29" stroke="#ffc93c" strokeWidth="2" />
-        <text x="284" y="161" textAnchor="middle" fontFamily="var(--font-chakra)" fontWeight="700" fontSize="14" fill="#ffc93c">Argent bloqué</text>
-      </g>
-    </svg>
+    <div
+      className="relative mx-auto aspect-[3/4.4] w-full max-w-[540px] sm:aspect-square"
+      role="img"
+      aria-label="Exemple d'offre PlayMarket : coaching eFootball par un vendeur à l'identité vérifiée, avec le suivi de la commande"
+    >
+      {/* halo et anneaux */}
+      <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,#7c3aedaa,#a855f733_55%,transparent)] blur-2xl" />
+      <div className="absolute inset-[4%] rounded-full border border-brand-2/15" />
+      <div className="absolute inset-[18%] rounded-full border border-dashed border-brand-2/20" />
+
+      {/* carte vendeur */}
+      <div className="hero-card absolute left-0 top-[5%] w-[72%] sm:w-[58%] rotate-[-5deg] [animation-delay:.15s]">
+        <div className="chamfer bg-ink-2/95 p-4 ring-1 ring-white/10 backdrop-blur sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-3 to-brand font-display text-sm font-bold">
+              NK
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-bold">Nova Coaching</p>
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-mint">
+                <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 2.3 3.4-.4.9 3.3 3 1.7-1.3 3.1 1.3 3.1-3 1.7-.9 3.3-3.4-.4L12 22l-2.6-2.3-3.4.4-.9-3.3-3-1.7L3.4 12 2.1 8.9l3-1.7.9-3.3 3.4.4z" /></svg>
+                Identité vérifiée
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 border-t border-line pt-3 text-xs text-mute"><b className="text-fg">4,9</b> sur 5</p>
+        </div>
+      </div>
+
+      {/* carte offre */}
+      <div className="hero-card absolute right-0 top-[24%] w-[80%] sm:w-[66%] rotate-[3deg] [animation-delay:.35s]">
+        <div className="chamfer overflow-hidden bg-ink-2 ring-1 ring-white/10">
+          <div className="relative h-24 bg-gradient-to-br from-[#2f7cf6] to-[#1e3a8a] sm:h-28">
+            <span className="absolute bottom-2 right-3 font-display text-5xl font-extrabold text-white/15 sm:text-6xl">eF</span>
+            <span className="absolute left-3 top-3 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-semibold">Coaching</span>
+          </div>
+          <div className="p-4 sm:p-5">
+            <p className="font-display text-sm font-bold leading-snug sm:text-base">Séance d&apos;analyse eFootball, 1 h</p>
+            <div className="mt-3 flex items-end justify-between">
+              <div>
+                <p className="font-display text-lg font-bold text-brand-3">10 000 XOF</p>
+                <p className="text-[11px] text-mute">environ 15,24 EUR</p>
+              </div>
+              <span className="chamfer-sm bg-brand px-3 py-1.5 text-xs font-semibold">Voir l&apos;offre</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* carte suivi */}
+      <div className="hero-card absolute bottom-[3%] left-[2%] w-[78%] sm:left-[6%] sm:w-[62%] rotate-[-2deg] [animation-delay:.55s]">
+        <div className="chamfer bg-ink-2/95 p-4 ring-1 ring-white/10 backdrop-blur sm:p-5">
+          <p className="text-xs text-mute">Commande PM-1042</p>
+          <ol className="mt-3 space-y-2.5 text-xs sm:text-sm">
+            {[
+              ["Commande passée", true],
+              ["Séance planifiée", true],
+              ["Prestation réalisée", false],
+            ].map(([t, done], i) => (
+              <li key={String(t)} className="flex items-center gap-2.5">
+                <span
+                  className={`hero-step grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
+                    done ? "bg-brand text-white" : "bg-white/10 text-mute ring-1 ring-white/15"
+                  }`}
+                  style={{ animationDelay: `${0.9 + i * 0.25}s` }}
+                >
+                  {done ? "✓" : i + 1}
+                </span>
+                <span className={done ? "text-fg" : "text-mute"}>{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
   );
 }

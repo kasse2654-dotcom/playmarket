@@ -66,10 +66,10 @@ export function Chat({ orderId, me, names, initial, open, status }: {
           const mine = m.sender_id === me;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? "bg-gold text-plum" : "bg-plum-3"}`}>
-                <p className={`text-xs font-semibold ${mine ? "text-plum/70" : "text-gold"}`}>{names[m.sender_id] ?? "Équipe PlayMarket"}</p>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? "bg-brand text-white" : "bg-ink-3"}`}>
+                <p className={`text-xs font-semibold ${mine ? "text-white/70" : "text-brand"}`}>{names[m.sender_id] ?? "Équipe PlayMarket"}</p>
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                <p className={`mt-1 text-[11px] ${mine ? "text-plum/60" : "text-mute"}`}>
+                <p className={`mt-1 text-[11px] ${mine ? "text-white/60" : "text-mute"}`}>
                   {new Date(m.created_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                 </p>
               </div>
@@ -83,7 +83,7 @@ export function Chat({ orderId, me, names, initial, open, status }: {
           <textarea id="msg" rows={1} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e); } }}
             className="field min-h-12 flex-1 resize-none py-3" placeholder="Écris un message…" />
-          <button className="btn-gold" disabled={!text.trim() || sending}>Envoyer</button>
+          <button className="btn-brand" disabled={!text.trim() || sending}>Envoyer</button>
         </form>
       ) : (
         <p className="border-t border-line p-4 text-center text-sm text-mute">Commande fermée : le chat est en lecture seule.</p>

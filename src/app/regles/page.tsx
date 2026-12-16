@@ -1,34 +1,34 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Règles et garantie" };
+export const metadata: Metadata = { title: "Règles de la plateforme" };
 
 const RULES = [
-  ["L'acheteur paie PlayMarket", "Jamais le vendeur directement. Un paiement en dehors de PlayMarket n'est pas garanti."],
-  ["Tout se passe dans le chat de la commande", "Les accès, les captures et les échanges restent comme preuves en cas de litige."],
-  ["Vendeurs vérifiés", "Pièce d'identité et numéro vérifiés avant de pouvoir vendre."],
-  ["Livraison sous 24 h", "Si le vendeur ne livre pas 24 h après le paiement, l'acheteur est remboursé."],
-  ["48 h de garantie", "Elle commence quand l'acheteur a sécurisé le compte. Un problème pendant ce temps : l'argent reste bloqué et on tranche avec les preuves."],
-  ["Commission de 8 %", "Payée par le vendeur sur le prix de vente (minimum 500 FCFA), seulement quand la vente réussit."],
-  ["Fraude = bannissement à vie", "Le vendeur qui reprend un compte ou ment sur le contenu est banni, et l'acheteur remboursé."],
-  ["PlayMarket ne demande jamais ton code", "Ni code Wave, ni code Orange Money, ni code de validation reçu par SMS."],
+  ["Tout se passe sur PlayMarket", "Messages, commande et livraison restent dans la plateforme. Une demande de paiement en dehors de PlayMarket doit être signalée."],
+  ["Vendeurs vérifiés", "Un vendeur ne publie qu'après la vérification de son identité. Le badge « Identité vérifiée » veut dire que les contrôles ont été faits, pas que le vendeur est infaillible."],
+  ["Offres relues", "Chaque offre est contrôlée avant publication. Une offre interdite par l'éditeur du jeu ou par la loi est refusée."],
+  ["Comptes de jeux", "La vente, le prêt ou le partage de comptes n'est pas ouvert par défaut. Plusieurs éditeurs l'interdisent, et PlayMarket applique les règles jeu par jeu."],
+  ["Jamais de mot de passe", "PlayMarket ne demande jamais tes mots de passe, codes de connexion ou codes reçus par SMS. Personne ne doit te les demander ici."],
+  ["Avis liés à une commande", "Seul un acheteur qui a vraiment commandé peut laisser un avis sur cette commande."],
+  ["Litiges avec preuves", "En cas de problème, on examine les messages, la commande et les preuves des deux côtés avant de décider."],
+  ["Paiements", "Les achats ouvriront avec un prestataire de paiement agréé. Les frais et la commission seront affichés avant chaque commande."],
 ];
 
 export default function Page() {
   return (
     <div className="wrap max-w-3xl py-12">
-      <h1 className="h-display text-4xl">Règles et garantie</h1>
-      <p className="mt-3 text-mute">Ces règles protègent l&apos;acheteur et le vendeur honnête. En utilisant PlayMarket, tu les acceptes.</p>
+      <h1 className="h-display text-4xl">Règles de la plateforme</h1>
+      <p className="mt-3 text-mute">Ces règles protègent les acheteurs et les vendeurs honnêtes. En utilisant PlayMarket, tu les acceptes.</p>
       <ol className="mt-8 space-y-3">
-        {RULES.map(([t, d], i) => (
-          <li key={t} className="card flex gap-4 p-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold font-display font-bold text-plum">{i + 1}</span>
-            <div><h2 className="font-display text-lg font-bold">{t}</h2><p className="mt-1 text-mute">{d}</p></div>
+        {RULES.map(([t, d]) => (
+          <li key={t} className="card p-5">
+            <h2 className="font-display text-base font-bold">{t}</h2>
+            <p className="mt-1.5 text-mute">{d}</p>
           </li>
         ))}
       </ol>
-      <div className="mt-8 rounded-2xl border border-coral/40 bg-coral/10 p-5 text-sm">
-        <b>À savoir :</b> les éditeurs des jeux (Garena, Konami, Activision, Tencent) interdisent souvent la vente de comptes dans leurs conditions d&apos;utilisation. Un compte acheté peut être banni par le jeu. PlayMarket protège la transaction entre joueurs, pas contre une décision de l&apos;éditeur.
-      </div>
+      <p className="mt-8 rounded-2xl border border-line bg-ink-2 p-5 text-sm text-mute">
+        PlayMarket ne peut pas promettre une protection absolue contre les arnaques. On te dit clairement ce qu&apos;on contrôle, et on améliore ces règles au fil de l&apos;ouverture.
+      </p>
     </div>
   );
 }

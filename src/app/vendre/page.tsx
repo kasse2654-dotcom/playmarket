@@ -15,7 +15,7 @@ export default async function Page() {
         {["Vérifie ton identité", "Publie ton annonce", "Livre et sois payé"].map((t, i) => {
           const done = (i === 0 && me.seller_status !== "none");
           return (
-            <li key={t} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${done ? "bg-mint/15 text-mint" : "bg-plum-2"}`}>
+            <li key={t} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${done ? "bg-mint/15 text-mint" : "bg-ink-2"}`}>
               <b className="font-display">{i + 1}.</b> {t}
             </li>
           );
@@ -34,7 +34,7 @@ export default async function Page() {
         ) : (
           <>
             {me.seller_status === "pending" && (
-              <p className="mb-6 rounded-xl bg-gold/15 px-4 py-3 text-sm text-gold">
+              <p className="mb-6 rounded-xl bg-brand/15 px-4 py-3 text-sm text-brand">
                 Ta pièce d&apos;identité est en vérification. Tu peux déjà publier ton annonce : elle sera mise en ligne après validation.
               </p>
             )}

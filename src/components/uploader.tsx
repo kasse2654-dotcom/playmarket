@@ -33,7 +33,7 @@ export function Uploader({ name, userId, max = 6, label, hint }: { name: string;
       <span className="label">{label}</span>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
         {urls.map((u, i) => (
-          <div key={u} className="relative aspect-square overflow-hidden rounded-xl bg-plum-3">
+          <div key={u} className="relative aspect-square overflow-hidden rounded-xl bg-ink-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={u} alt="" className="size-full object-cover" />
             <button type="button" onClick={() => setUrls(urls.filter((_, j) => j !== i))}
@@ -42,7 +42,7 @@ export function Uploader({ name, userId, max = 6, label, hint }: { name: string;
           </div>
         ))}
         {urls.length < max && (
-          <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-line text-center text-sm text-mute hover:border-gold hover:text-gold">
+          <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-line text-center text-sm text-mute hover:border-brand hover:text-brand">
             <span>{busy ? "Envoi…" : "+ Ajouter"}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => onFiles(e.target.files)} disabled={busy} />
           </label>

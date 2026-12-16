@@ -6,7 +6,7 @@ import { buy } from "@/app/actions";
 import { GameArt } from "@/components/game-art";
 import { SubmitButton } from "@/components/submit-button";
 import { getMe } from "@/lib/auth";
-import { commissionOf, fcfa, gameBySlug, imageUrl, KINDS } from "@/lib/constants";
+import { commissionOf, fcfa, gameBySlug, imageUrl, KINDS, PAYMENTS_OPEN } from "@/lib/constants";
 import { getListing, getSellerStats } from "@/lib/data";
 
 export async function generateMetadata({ params }: PageProps<"/annonce/[id]">): Promise<Metadata> {
@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/annonce/[id]">): 
 }
 
 const GUARANTEES = [
-  "Ton argent reste bloqué chez PlayMarket",
-  "Livraison des accès sous 24 h, sinon remboursement",
-  "Checklist pour sécuriser le compte",
-  "48 h de garantie après la sécurisation",
+  "Badge « Identité vérifiée » quand le vendeur a passé les contrôles",
+  "Échanges dans la messagerie PlayMarket, gardés comme preuves",
+  "Avis publiés seulement après une vraie commande",
+  "PlayMarket ne te demande jamais tes mots de passe",
 ];
 
 export default async function Page({ params, searchParams }: PageProps<"/annonce/[id]">) {
@@ -35,10 +35,10 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
 
   return (
     <div className="wrap py-10">
-      <Link href={`/comptes?jeu=${l.game}`} className="text-sm text-mute hover:text-cream">← Comptes {g?.name}</Link>
+      <Link href={`/comptes?jeu=${l.game}`} className="text-sm text-mute hover:text-fg">← Offres {g?.name}</Link>
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-3">
-          <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-plum-3">
+          <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-ink-3">
             {l.images[0] ? (
               <Image src={imageUrl(l.images[0])} alt={l.title} fill priority sizes="(max-width:1024px) 100vw, 700px" className="object-cover" />
             ) : (
@@ -48,7 +48,7 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
           {l.images.length > 1 && (
             <div className="grid grid-cols-4 gap-3">
               {l.images.slice(1).map((src) => (
-                <a key={src} href={imageUrl(src)} target="_blank" rel="noopener" className="relative aspect-square overflow-hidden rounded-xl bg-plum-3">
+                <a key={src} href={imageUrl(src)} target="_blank" rel="noopener" className="relative aspect-square overflow-hidden rounded-xl bg-ink-3">
                   <Image src={imageUrl(src)} alt="Capture du compte" fill sizes="160px" className="object-cover" />
                 </a>
               ))}
@@ -65,32 +65,37 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full px-2.5 py-0.5 font-semibold text-plum" style={{ background: g?.color }}>{g?.name}</span>
+              <span className="rounded-full px-2.5 py-0.5 font-semibold text-ink" style={{ background: g?.color }}>{g?.name}</span>
               <span className="text-mute">{KINDS[l.kind]}{l.level ? ` · ${l.level}` : ""}</span>
             </div>
             <h1 className="h-display mt-3 text-3xl">{l.title}</h1>
             {l.highlights.length > 0 && (
               <ul className="mt-4 space-y-1.5">
                 {l.highlights.map((h) => (
-                  <li key={h} className="flex gap-2"><span className="text-gold">◆</span>{h}</li>
+                  <li key={h} className="flex gap-2"><span className="text-brand">◆</span>{h}</li>
                 ))}
               </ul>
             )}
-            <p className="mt-6 font-display text-4xl font-bold text-gold">{fcfa(l.price)}</p>
+            <p className="mt-6 font-display text-4xl font-bold text-brand">{fcfa(l.price)}</p>
             {erreur && <p className="mt-4 rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">{String(erreur)}</p>}
             <div className="mt-5">
               {mine ? (
                 <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-mute">
                   C&apos;est ton annonce. Tu recevras {fcfa(l.price - commissionOf(l.price))} après la vente.
                 </p>
+              ) : available && !PAYMENTS_OPEN ? (
+                <div className="rounded-xl border border-brand-2/30 bg-brand/10 px-4 py-4 text-sm">
+                  <p className="font-semibold text-fg">Les achats ouvrent bientôt</p>
+                  <p className="mt-1 text-mute">On finalise un moyen de paiement agréé. Tu pourras commander cette offre dès son ouverture.</p>
+                </div>
               ) : available ? (
                 <form action={buy}>
                   <input type="hidden" name="listing" value={l.id} />
-                  <SubmitButton className="btn-gold w-full text-lg">Acheter en sécurité</SubmitButton>
+                  <SubmitButton className="btn-brand w-full text-lg">Commander</SubmitButton>
                 </form>
               ) : (
                 <p className="rounded-xl bg-white/5 px-4 py-3 text-center font-semibold">
-                  {l.status === "sold" ? "Ce compte est vendu" : l.status === "reserved" ? "Réservé par un acheteur" : "Annonce en vérification"}
+                  {l.status === "sold" ? "Cette offre est vendue" : l.status === "reserved" ? "Réservé par un acheteur" : "Annonce en vérification"}
                 </p>
               )}
             </div>
@@ -99,7 +104,7 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
           <div className="card p-6">
             <h2 className="font-display text-lg font-bold">Vendeur</h2>
             <div className="mt-3 flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-full bg-gold font-display text-lg font-bold text-plum">
+              <span className="grid size-11 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white">
                 {l.seller?.username.slice(0, 1).toUpperCase()}
               </span>
               <div>
@@ -113,11 +118,11 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
             </div>
           </div>
 
-          <div className="rounded-2xl bg-cream p-6 text-plum">
-            <h2 className="font-display text-lg font-bold">Achat protégé par PlayMarket</h2>
+          <div className="rounded-2xl bg-fg p-6 text-ink">
+            <h2 className="font-display text-lg font-bold">Ce que PlayMarket vérifie</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {GUARANTEES.map((t) => (
-                <li key={t} className="flex gap-2"><span className="font-bold text-coral">✓</span>{t}</li>
+                <li key={t} className="flex gap-2"><span className="font-bold text-brand">✓</span>{t}</li>
               ))}
             </ul>
           </div>

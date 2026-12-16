@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, getMe } from "@/lib/auth";
-import { GAMES } from "@/lib/constants";
+import { GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { dbError, sql } from "@/lib/db";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -96,6 +96,7 @@ export async function createListing(_: FormState, fd: FormData): Promise<FormSta
 export async function buy(fd: FormData) {
   const listing = String(fd.get("listing"));
   if (!isUuid(listing)) redirect("/comptes");
+  if (!PAYMENTS_OPEN) redirect(`/annonce/${listing}`);
   const me = await getMe();
   if (!me) redirect(`/connexion?suite=/annonce/${listing}`);
   let id: string;

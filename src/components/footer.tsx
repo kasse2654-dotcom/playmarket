@@ -1,48 +1,40 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { GAMES, PAY_NUMBERS, WHATSAPP } from "@/lib/constants";
+import { CATEGORIES, WHATSAPP } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-line bg-night">
-      <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-3">
+    <footer className="mt-24 border-t border-line bg-night">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="space-y-4">
           <Logo />
-          <p className="text-sm text-mute">
-            La place de marché des joueurs du Sénégal. Ton argent reste bloqué jusqu&apos;à ce que le compte soit livré et sécurisé.
-          </p>
+          <p className="max-w-xs text-sm text-mute">The Gaming Marketplace You Can Trust. Services et produits gaming, entre vendeurs vérifiés et acheteurs.</p>
         </div>
         <div>
-          <h3 className="mb-3 font-display font-bold">Jeux</h3>
-          <ul className="space-y-2 text-sm text-mute">
-            {GAMES.map((g) => (
-              <li key={g.slug}><Link href={`/comptes?jeu=${g.slug}`} className="hover:text-cream">{g.name}</Link></li>
-            ))}
+          <h3 className="mb-4 font-display text-sm font-bold">Catégories</h3>
+          <ul className="space-y-2.5 text-sm text-mute">
+            {CATEGORIES.map((c) => <li key={c.slug}>{c.name}</li>)}
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 font-display font-bold">PlayMarket</h3>
-          <ul className="space-y-2 text-sm text-mute">
-            <li><Link href="/#comment" className="hover:text-cream">Comment ça marche</Link></li>
-            <li><Link href="/vendre" className="hover:text-cream">Vendre un compte</Link></li>
-            <li><Link href="/regles" className="hover:text-cream">Règles et garantie</Link></li>
+          <h3 className="mb-4 font-display text-sm font-bold">PlayMarket</h3>
+          <ul className="space-y-2.5 text-sm text-mute">
+            <li><Link href="/comptes" className="hover:text-fg">Offres</Link></li>
+            <li><Link href="/#comment" className="hover:text-fg">Comment ça marche</Link></li>
+            <li><Link href="/vendre" className="hover:text-fg">Devenir vendeur</Link></li>
+            <li><Link href="/regles" className="hover:text-fg">Règles de la plateforme</Link></li>
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 font-display font-bold">Paiement</h3>
-          <div className="flex flex-wrap gap-2">
-            <span className="chip">Wave</span>
-            {PAY_NUMBERS.orange && <span className="chip">Orange Money</span>}
-          </div>
+          <h3 className="mb-4 font-display text-sm font-bold">Aide</h3>
           {WHATSAPP && (
-            <a href={`https://wa.me/${WHATSAPP}`} className="mt-4 inline-block text-sm text-gold hover:underline">
-              Support WhatsApp : +{WHATSAPP}
-            </a>
+            <a href={`https://wa.me/${WHATSAPP}`} className="text-sm text-brand-3 hover:underline">Support WhatsApp</a>
           )}
+          <p className="mt-3 text-sm text-mute">Paiements : ouverture prochaine avec un prestataire agréé.</p>
         </div>
       </div>
-      <div className="wrap border-t border-line py-5 text-xs text-mute">
-        © {new Date().getFullYear()} PlayMarket · Sénégal
+      <div className="wrap border-t border-line py-6 text-xs text-mute">
+        © {new Date().getFullYear()} PlayMarket
       </div>
     </footer>
   );

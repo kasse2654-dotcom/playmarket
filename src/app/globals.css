@@ -1,45 +1,92 @@
 @import "tailwindcss";
 
 @theme {
-  --color-night: #12081b;
-  --color-plum: #1c0d29;
-  --color-plum-2: #261236;
-  --color-plum-3: #34194a;
-  --color-line: #ffffff17;
-  --color-cream: #fff5e6;
-  --color-mute: #bfaecd;
-  --color-gold: #ffc93c;
-  --color-gold-2: #ffdb7a;
-  --color-coral: #ff4d6d;
-  --color-mint: #3ddc97;
-  --font-display: var(--font-chakra), "Rubik", system-ui, sans-serif;
+  --color-night: #050508;
+  --color-ink: #09090f;
+  --color-ink-2: #11111b;
+  --color-ink-3: #1a1a28;
+  --color-line: #ffffff14;
+  --color-fg: #ffffff;
+  --color-mute: #a1a1aa;
+  --color-brand: #7c3aed;
+  --color-brand-2: #a855f7;
+  --color-brand-3: #c084fc;
+  --color-coral: #fb7185;
+  --color-mint: #34d399;
+  --font-display: var(--font-unbounded), "Rubik", system-ui, sans-serif;
   --font-sans: var(--font-rubik), system-ui, sans-serif;
 }
 
 :root { color-scheme: dark; }
-html { scroll-padding-top: 80px; }
+html { scroll-padding-top: 88px; }
 body {
-  background: var(--color-plum);
-  color: var(--color-cream);
+  background:
+    radial-gradient(1000px 560px at 80% -160px, #7c3aed38, transparent 70%),
+    radial-gradient(700px 500px at -10% 15%, #a855f714, transparent 70%),
+    var(--color-ink);
+  background-repeat: no-repeat;
+  color: var(--color-fg);
   font-family: var(--font-sans);
   overflow-x: clip;
 }
 * { min-width: 0; }
+::selection { background: var(--color-brand); color: #fff; }
+
+/* Fine grille « écran de jeu » en fond de certaines sections */
+@utility grid-bg {
+  background-image:
+    linear-gradient(#ffffff0a 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Coins coupés façon interface de jeu */
+@utility chamfer {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+@utility chamfer-sm {
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+@utility chamfer-lg {
+  clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
+}
 
 @utility wrap { @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8; }
-@utility h-display { @apply font-display font-bold leading-[1.05] tracking-tight; }
-@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-coral disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-gold { @apply btn bg-gold text-plum hover:bg-gold-2; }
-@utility btn-ghost { @apply btn text-cream ring-2 ring-white/25 ring-inset hover:ring-white/60; }
+@utility h-display { @apply font-display font-bold leading-[1.04] tracking-[-0.025em]; }
+
+@utility btn {
+  @apply chamfer-sm inline-flex min-h-12 items-center justify-center gap-2 px-6 font-semibold transition duration-200 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_3px_#fff] disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-brand {
+  @apply btn text-white hover:brightness-115;
+  background: linear-gradient(180deg, var(--color-brand-2), var(--color-brand) 60%, #6d28d9);
+}
+@utility btn-ghost { @apply btn bg-white/10 text-fg hover:bg-white/18; }
 @utility btn-coral { @apply btn bg-coral text-white hover:brightness-110; }
-@utility btn-sm { @apply min-h-10 px-3 text-sm; }
-@utility card { @apply rounded-2xl border border-line bg-plum-2; }
-@utility field { @apply min-h-12 w-full rounded-xl border border-line bg-night/60 px-4 text-base text-cream placeholder:text-mute/60 focus:border-gold focus:outline-none; }
+@utility btn-sm { @apply min-h-10 px-4 text-sm; }
+
+/* Carte avec bordure lumineuse (or vers corail) */
+@utility card {
+  @apply rounded-2xl;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-ink-2), var(--color-ink-2)) padding-box,
+    linear-gradient(140deg, #a855f766, #ffffff12 35%, #ffffff0a 65%, #7c3aed40) border-box;
+}
+@utility field { @apply min-h-12 w-full rounded-xl border border-line bg-night/60 px-4 text-base text-fg placeholder:text-mute/60 focus:border-brand focus:outline-none; }
 @utility label { @apply mb-1.5 block text-sm font-medium text-mute; }
 @utility chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-sm; }
 
-
+/* Le seul moment animé : les cartes de la maquette arrivent au chargement */
 @media (prefers-reduced-motion: no-preference) {
-  .float { animation: float 5s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-8px); } }
+  .hero-card { animation: card .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero-step { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .hero-in > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero-in > *:nth-child(2) { animation-delay: .08s; }
+  .hero-in > *:nth-child(3) { animation-delay: .16s; }
+  .hero-in > *:nth-child(4) { animation-delay: .24s; }
+  .hero-in > *:nth-child(5) { animation-delay: .32s; }
+  @keyframes card { from { transform: translateY(40px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
