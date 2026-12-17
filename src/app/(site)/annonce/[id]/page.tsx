@@ -118,6 +118,13 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
             </div>
           </div>
 
+          {l.kind === "account" && (
+            <div role="note" className="rounded-2xl bg-coral/12 p-5 text-sm ring-1 ring-coral/30 ring-inset">
+              <p className="font-semibold text-coral">À savoir avant d&apos;acheter un compte</p>
+              <p className="mt-1 text-fg/85">L&apos;éditeur du jeu peut bannir un compte revendu, même après la vente. PlayMarket ne peut pas l&apos;empêcher. Ne communique jamais ton mot de passe en dehors de la commande.</p>
+            </div>
+          )}
+
           <div className="rounded-2xl bg-fg p-6 text-ink">
             <h2 className="font-display text-lg font-bold">Ce que PlayMarket vérifie</h2>
             <ul className="mt-3 space-y-2 text-sm">

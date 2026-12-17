@@ -14,6 +14,11 @@ const ACTIONS: Record<string, { label: string; tone: "ok" | "bad" | "wait" | "mu
   "order.payment_confirmed": { label: "Paiement confirmé", tone: "brand" },
   "order.completed": { label: "Commande clôturée", tone: "ok" },
   "order.refunded": { label: "Remboursement", tone: "wait" },
+  "game.accounts_allowed": { label: "Comptes ouverts", tone: "ok" },
+  "game.accounts_review": { label: "Comptes sur validation", tone: "wait" },
+  "game.accounts_forbidden": { label: "Comptes interdits", tone: "bad" },
+  "kyc.doc_viewed": { label: "Pièce consultée", tone: "mute" },
+  "kyc.selfie_viewed": { label: "Selfie consulté", tone: "mute" },
 };
 
 export default async function Page() {
