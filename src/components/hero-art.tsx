@@ -1,10 +1,11 @@
+import Image from "next/image";
 import { GlassCard } from "./glass-card";
 
 // Aperçu de l'interface sous le hero : une « vitrine » en verre qui s'incline avec la souris.
 const OFFERS = [
-  { cat: "Coaching", title: "Analyse de tes matchs eFootball, 1 h", price: "10 000 XOF", alt: "≈ 15,24 EUR", from: "#3b82f6", to: "#1e1b4b", mark: "eF", seller: "Nova", rating: "4,9" },
-  { cat: "Design", title: "Logo et bannière pour ton équipe", price: "25 000 XOF", alt: "≈ 38,11 EUR", from: "#d946ef", to: "#3b0764", mark: "Ω", seller: "Studio K", rating: "5,0" },
-  { cat: "E-sport", title: "Arbitrage de tournoi Free Fire", price: "15 000 XOF", alt: "≈ 22,87 EUR", from: "#f97316", to: "#431407", mark: "FF", seller: "Arena221", rating: "4,8" },
+  { cat: "Coaching", title: "Analyse de tes matchs eFootball, 1 h", price: "10 000 XOF", alt: "≈ 15,24 EUR", from: "#3b82f6", to: "#1e1b4b", img: "/games/efootball.jpg", mark: "eF", seller: "Nova", rating: "4,9" },
+  { cat: "Design", title: "Logo et bannière pour ton équipe", price: "25 000 XOF", alt: "≈ 38,11 EUR", from: "#d946ef", to: "#3b0764", img: "/games/cod-mobile.jpg", mark: "Ω", seller: "Studio K", rating: "5,0" },
+  { cat: "E-sport", title: "Arbitrage de tournoi Free Fire", price: "15 000 XOF", alt: "≈ 22,87 EUR", from: "#f97316", to: "#431407", img: "/games/free-fire.jpg", mark: "FF", seller: "Arena221", rating: "4,8" },
 ];
 
 export function HeroArt() {
@@ -37,7 +38,8 @@ export function HeroArt() {
           {OFFERS.map((o, i) => (
             <div key={o.title} className={`overflow-hidden rounded-2xl bg-white/6 ring-1 ring-white/10 ring-inset ${i > 0 ? "hidden sm:block" : ""}`}>
               <div className="relative h-24 sm:h-28" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${o.from}, ${o.to})` }}>
-                <span className="absolute -bottom-3 right-2 text-6xl font-bold tracking-[-0.06em] text-white/20">{o.mark}</span>
+                <Image src={o.img} alt="" fill sizes="(max-width:640px) 90vw, 260px" className="object-cover" priority={i === 0} />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 <span className="absolute left-2.5 top-2.5 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium backdrop-blur">{o.cat}</span>
               </div>
               <div className="p-3">

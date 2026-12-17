@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
@@ -11,6 +12,7 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
   const game = typeof sp.jeu === "string" && gameBySlug(sp.jeu) ? sp.jeu : undefined;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 60) : undefined;
   const sort = typeof sp.tri === "string" ? sp.tri : undefined;
+  const gm = game ? gameBySlug(game) : undefined;
   const list = await getListings({ game, q, sort });
   const link = (j?: string) => {
     const p = new URLSearchParams();
@@ -24,8 +26,22 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
     `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition ${active ? "bg-brand text-white" : "bg-white/6 text-fg ring-1 ring-white/12 ring-inset backdrop-blur hover:bg-white/12"}`;
   return (
     <div className="wrap py-10">
-      <h1 className="h-display text-4xl">{game ? `Offres ${gameBySlug(game)?.name}` : "Toutes les offres"}</h1>
-      <p className="mt-2 text-mute">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
+      {gm ? (
+        <div className="relative overflow-hidden rounded-3xl ring-1 ring-white/12 ring-inset">
+          <Image src={gm.image} alt="" fill priority sizes="100vw" className="object-cover object-[70%_40%]" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-night via-night/70 to-transparent" />
+          <div className="relative px-6 py-14 sm:px-10 sm:py-20">
+            <p className="text-sm text-white/70">{gm.genre}</p>
+            <h1 className="h-display mt-1 text-4xl text-white sm:text-6xl">Offres {gm.name}</h1>
+            <p className="mt-3 max-w-md text-white/75">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h1 className="h-display text-4xl">Toutes les offres</h1>
+          <p className="mt-2 text-mute">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
+        </>
+      )}
 
       <form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/comptes">
         {game && <input type="hidden" name="jeu" value={game} />}

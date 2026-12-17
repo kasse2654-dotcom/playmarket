@@ -205,3 +205,41 @@ begin
   update listings set status = 'active' where id = o.listing_id and status = 'reserved';
   perform log_event(p_order, p_actor, 'cancelled');
 end $$;
+
+-- Journal des actions d'administration (cahier des charges V2 §18.8).
+-- Les lignes ne peuvent être ni modifiées ni supprimées.
+create table if not exists admin_logs (
+  id bigserial primary key,
+  admin_id uuid not null references users(id),
+  action text not null,
+  target_type text not null,
+  target_id text not null,
+  detail text,
+  created_at timestamptz not null default now()
+);
+create index if not exists admin_logs_created_idx on admin_logs (created_at desc);
+
+create or replace function admin_logs_immutable() returns trigger language plpgsql as $$
+begin
+  raise exception 'Le journal d''administration ne peut pas être modifié';
+end $$;
+drop trigger if exists admin_logs_no_change on admin_logs;
+create trigger admin_logs_no_change before update or delete on admin_logs
+  for each row execute function admin_logs_immutable();
+
+-- Selfie du vendeur tenant sa pièce (vérification renforcée)
+alter table users add column if not exists id_selfie bytea;
+alter table users add column if not exists id_selfie_type text;
+
+-- Règles commerciales par jeu (cahier des charges V2 §2.3) : la vente de comptes s'ouvre jeu par jeu.
+create table if not exists game_policies (
+  game text primary key,
+  publisher text not null,
+  accounts text not null default 'review' check (accounts in ('allowed','review','forbidden')),
+  note text,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references users(id)
+);
+insert into game_policies (game, publisher) values
+  ('free-fire', 'Garena'), ('efootball', 'Konami'), ('cod-mobile', 'Activision'), ('pubg-mobile', 'Krafton')
+on conflict (game) do nothing;

@@ -57,15 +57,22 @@ export async function requestVerification(_: FormState, fd: FormData): Promise<F
   if (!me) return { error: "Connecte-toi d'abord." };
   const fullName = String(fd.get("full_name") ?? "").trim();
   const doc = fd.get("doc");
+  const selfie = fd.get("selfie");
   if (fullName.length < 4) return { error: "Indique ton nom complet." };
-  if (!(doc instanceof File) || doc.size === 0) return { error: "Ajoute la photo de ta pièce d'identité." };
-  if (!doc.type.startsWith("image/")) return { error: "La pièce doit être une photo (JPG, PNG)." };
-  if (doc.size > 3.5 * 1024 * 1024) return { error: "Photo trop lourde (3 Mo maximum)." };
-  const bytes = Buffer.from(await doc.arrayBuffer());
-  await sql`update users set full_name = ${fullName}, id_doc = ${bytes}, id_doc_type = ${doc.type}, seller_status = 'pending'
+  for (const [f, name] of [[doc, "la photo de ta pièce d'identité"], [selfie, "ton selfie avec la pièce"]] as const) {
+    if (!(f instanceof File) || f.size === 0) return { error: `Ajoute ${name}.` };
+    if (!f.type.startsWith("image/")) return { error: "Les photos doivent être des images (JPG, PNG)." };
+    if (f.size > 2 * 1024 * 1024) return { error: "Photo trop lourde (2 Mo maximum)." };
+  }
+  const d = doc as File;
+  const s = selfie as File;
+  const docBytes = Buffer.from(await d.arrayBuffer());
+  const selfieBytes = Buffer.from(await s.arrayBuffer());
+  await sql`update users set full_name = ${fullName}, id_doc = ${docBytes}, id_doc_type = ${d.type},
+      id_selfie = ${selfieBytes}, id_selfie_type = ${s.type}, seller_status = 'pending'
     where id = ${me.id} and seller_status in ('none','pending')`;
   revalidatePath("/vendre");
-  return { ok: "Demande envoyée. On vérifie ta pièce sous 24 h." };
+  return { ok: "Demande envoyée. On vérifie ton identité sous 24 h." };
 }
 
 // ---------- Annonces ----------
@@ -86,6 +93,10 @@ export async function createListing(_: FormState, fd: FormData): Promise<FormSta
   if (title.length < 4 || title.length > 80) return { error: "Le titre doit faire entre 4 et 80 caractères." };
   if (!Number.isInteger(price) || price < 500 || price > 5_000_000) return { error: "Prix entre 500 et 5 000 000 FCFA." };
   if (kind === "account" && images.length === 0) return { error: "Ajoute au moins une capture du compte." };
+  if (kind === "account") {
+    const [p] = await sql`select accounts from game_policies where game = ${game}`;
+    if (!p || p.accounts === "forbidden") return { error: "La vente de comptes est fermée pour ce jeu." };
+  }
   await sql`insert into listings (seller_id, game, kind, title, description, level, highlights, price, images)
     values (${me.id}, ${game}, ${kind}, ${title}, ${description}, ${level}, ${highlights}, ${price}, ${images})`;
   revalidatePath("/mon-compte");
@@ -122,16 +133,16 @@ export async function orderAction(_: FormState, fd: FormData): Promise<FormState
       case "secure": await sql`select buyer_mark_secured(${a}, ${id})`; break;
       case "dispute": await sql`select open_dispute(${a}, ${id}, ${String(fd.get("reason") ?? "")})`; break;
       case "cancel": await sql`select cancel_order(${a}, ${id})`; break;
-      case "confirm": await sql`select admin_confirm_payment(${a}, ${id})`; break;
-      case "complete": await sql`select admin_complete(${a}, ${id})`; break;
-      case "refund": await sql`select admin_refund(${a}, ${id}, ${String(fd.get("note") ?? "") || null})`; break;
+      case "confirm": await sql`select admin_confirm_payment(${a}, ${id})`; await logAdmin(a, "order.payment_confirmed", "commande", id); break;
+      case "complete": await sql`select admin_complete(${a}, ${id})`; await logAdmin(a, "order.completed", "commande", id); break;
+      case "refund": await sql`select admin_refund(${a}, ${id}, ${String(fd.get("note") ?? "") || null})`; await logAdmin(a, "order.refunded", "commande", id, String(fd.get("note") ?? "") || undefined); break;
       default: return { error: "Action inconnue." };
     }
   } catch (e) {
     return { error: dbError(e) };
   }
   revalidatePath(`/commande/${id}`);
-  revalidatePath("/admin");
+  revalidateAdmin();
   return { ok: "C'est noté." };
 }
 
@@ -158,21 +169,44 @@ async function admin() {
   return me;
 }
 
+async function logAdmin(adminId: string, action: string, targetType: string, targetId: string, detail?: string) {
+  await sql`insert into admin_logs (admin_id, action, target_type, target_id, detail)
+    values (${adminId}, ${action}, ${targetType}, ${targetId}, ${detail ?? null})`;
+}
+
+function revalidateAdmin() {
+  for (const p of ["/admin", "/admin/annonces", "/admin/vendeurs", "/admin/commandes", "/admin/journal"]) revalidatePath(p);
+}
+
 export async function adminListing(fd: FormData) {
-  await admin();
+  const me = await admin();
   const status = String(fd.get("status"));
   const id = String(fd.get("id"));
   if (!["active", "rejected", "hidden"].includes(status) || !isUuid(id)) return;
   await sql`update listings set status = ${status} where id = ${id}`;
-  revalidatePath("/admin");
+  await logAdmin(me.id, `listing.${status}`, "annonce", id);
+  revalidateAdmin();
 }
 
 export async function adminSeller(fd: FormData) {
-  await admin();
+  const me = await admin();
   const status = String(fd.get("status"));
   const id = String(fd.get("id"));
   if (!["none", "verified", "banned"].includes(status) || !isUuid(id)) return;
   await sql`update users set seller_status = ${status} where id = ${id}`;
   if (status === "banned") await sql`update listings set status = 'hidden' where seller_id = ${id} and status in ('pending','active')`;
-  revalidatePath("/admin");
+  await logAdmin(me.id, `seller.${status}`, "vendeur", id);
+  revalidateAdmin();
+}
+
+export async function adminGamePolicy(fd: FormData) {
+  const me = await admin();
+  const game = String(fd.get("game"));
+  const accounts = String(fd.get("accounts"));
+  if (!GAMES.some((g) => g.slug === game) || !["allowed", "review", "forbidden"].includes(accounts)) return;
+  await sql`update game_policies set accounts = ${accounts}, updated_at = now(), updated_by = ${me.id} where game = ${game}`;
+  if (accounts === "forbidden") await sql`update listings set status = 'hidden' where game = ${game} and kind = 'account' and status in ('pending','active')`;
+  await logAdmin(me.id, `game.accounts_${accounts}`, "jeu", game);
+  revalidateAdmin();
+  revalidatePath("/admin/jeux");
 }

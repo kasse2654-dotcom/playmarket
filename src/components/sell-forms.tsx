@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { createListing, requestVerification } from "@/app/actions";
 import { commissionOf, fcfa, GAMES } from "@/lib/constants";
+import { PhotoPicker } from "./photo-picker";
 import { SubmitButton } from "./submit-button";
 import { Uploader } from "./uploader";
 
@@ -16,11 +17,14 @@ export function VerificationForm() {
   return (
     <form action={action} className="space-y-5">
       <div><label className="label" htmlFor="full_name">Nom complet (comme sur la pièce)</label><input id="full_name" name="full_name" required className="field" /></div>
-      <div>
-        <label className="label" htmlFor="doc">Photo de ta carte d&apos;identité ou passeport</label>
-        <input id="doc" name="doc" type="file" accept="image/*" required className="field py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:font-semibold file:text-white" />
-        <p className="mt-2 text-xs text-mute">Seule l&apos;équipe PlayMarket la voit. Elle sert à bloquer les arnaqueurs. 3 Mo maximum.</p>
-      </div>
+      <fieldset>
+        <legend className="label">Tes deux photos</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <PhotoPicker name="doc" label="Ta carte d'identité" hint="Recto, lisible, sans reflet" capture="environment" />
+          <PhotoPicker name="selfie" label="Selfie avec ta carte" hint="Ton visage et la carte dans la même photo" capture="user" />
+        </div>
+        <p className="mt-3 text-xs text-mute">Seule l&apos;équipe PlayMarket voit ces photos, et chaque consultation est enregistrée. Elles servent à bloquer les arnaqueurs. On passera à un prestataire de vérification d&apos;identité agréé dès que possible.</p>
+      </fieldset>
       <Msg s={state} />
       <SubmitButton>Envoyer ma demande</SubmitButton>
     </form>

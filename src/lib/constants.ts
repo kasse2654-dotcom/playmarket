@@ -1,8 +1,8 @@
 export const GAMES = [
-  { slug: "free-fire", name: "Free Fire", short: "FF", color: "#ff7a1a", currency: "diamants" },
-  { slug: "efootball", name: "eFootball", short: "eF", color: "#2f7cf6", currency: "coins" },
-  { slug: "cod-mobile", name: "COD Mobile", short: "CoD", color: "#8a9a5b", currency: "CP" },
-  { slug: "pubg-mobile", name: "PUBG Mobile", short: "PG", color: "#e0a526", currency: "UC" },
+  { slug: "free-fire", image: "/games/free-fire.jpg", genre: "Battle royale", name: "Free Fire", short: "FF", color: "#ff7a1a", currency: "diamants" },
+  { slug: "efootball", image: "/games/efootball.jpg", genre: "Football", name: "eFootball", short: "eF", color: "#2f7cf6", currency: "coins" },
+  { slug: "cod-mobile", image: "/games/cod-mobile.jpg", genre: "FPS militaire", name: "COD Mobile", short: "CoD", color: "#8a9a5b", currency: "CP" },
+  { slug: "pubg-mobile", image: "/games/pubg-mobile.jpg", genre: "Battle royale réaliste", name: "PUBG Mobile", short: "PG", color: "#e0a526", currency: "UC" },
 ] as const;
 
 export type GameSlug = (typeof GAMES)[number]["slug"];

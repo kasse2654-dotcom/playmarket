@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 
@@ -17,9 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${geist.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
-        <Header />
-        <main className="flex-1 overflow-x-clip">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

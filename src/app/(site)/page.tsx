@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CategoryArt } from "@/components/category-art";
@@ -6,11 +7,10 @@ import { HeroArt } from "@/components/hero-art";
 import { HeroSearch } from "@/components/hero-search";
 import { ListingCard } from "@/components/listing-card";
 import { Reveal } from "@/components/reveal";
-import { CATEGORIES, PAYMENTS_OPEN } from "@/lib/constants";
+import { CATEGORIES, GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { getListings } from "@/lib/data";
 
 const TITLE = "Les services gaming, entre joueurs de confiance.";
-const GAME_NAMES = ["eFootball", "Free Fire", "EA Sports FC", "Call of Duty Mobile", "PUBG Mobile", "Fortnite", "Valorant", "League of Legends", "Mobile Legends", "Clash Royale"];
 
 // Mosaïque : coaching en grand, e-sport en large, les autres en tuiles.
 const BENTO: Record<string, string> = {
@@ -82,14 +82,38 @@ export default function Home() {
       </section>
 
       {/* JEUX */}
-      <section aria-label="Jeux couverts" className="marquee-wrap mt-20 overflow-hidden py-4 [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]">
-        <ul className="marquee">
-          {[...GAME_NAMES, ...GAME_NAMES].map((g, i) => (
-            <li key={i} aria-hidden={i >= GAME_NAMES.length} className="px-8 text-2xl font-semibold tracking-[-0.04em] text-white/35 transition hover:text-white sm:text-3xl">
-              {g}
+      <section className="wrap mt-24" aria-labelledby="jeux">
+        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="jeux" className="h-display silver text-4xl sm:text-6xl">Choisis ton jeu.</h2>
+          <Link href="/comptes" className="btn-ghost">Toutes les offres</Link>
+        </Reveal>
+        <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {GAMES.map((g, i) => (
+            <li key={g.slug} className="w-[78%] shrink-0 snap-start sm:w-auto">
+              <GlassCard tilt={6} className="group relative block overflow-hidden rounded-3xl ring-1 ring-white/12 ring-inset">
+                <Link href={`/comptes?jeu=${g.slug}`} className="relative block aspect-[3/4] focus-visible:outline-3 focus-visible:outline-brand-3">
+                  <Image
+                    src={g.image}
+                    alt=""
+                    fill
+                    sizes="(max-width:640px) 78vw, (max-width:1024px) 45vw, 300px"
+                    className="object-cover transition duration-700 ease-out group-hover:scale-110"
+                    priority={i < 2}
+                  />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
+                    <span className="text-sm text-white/70">{g.genre}</span>
+                    <span className="text-3xl font-semibold tracking-[-0.04em] text-white">{g.name}</span>
+                    <span className="mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/20 ring-inset backdrop-blur-md transition group-hover:bg-brand">
+                      Voir les offres
+                    </span>
+                  </span>
+                </Link>
+              </GlassCard>
             </li>
           ))}
         </ul>
+        <p className="mt-4 text-xs text-mute">Illustrations originales créées pour PlayMarket. Free Fire, eFootball, Call of Duty Mobile et PUBG Mobile sont des marques de leurs éditeurs respectifs.</p>
       </section>
 
       {/* CATÉGORIES */}
