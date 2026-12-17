@@ -243,3 +243,16 @@ create table if not exists game_policies (
 insert into game_policies (game, publisher) values
   ('free-fire', 'Garena'), ('efootball', 'Konami'), ('cod-mobile', 'Activision'), ('pubg-mobile', 'Krafton')
 on conflict (game) do nothing;
+
+-- ============ SIGNALEMENTS ============
+create table if not exists reports (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings(id),
+  reporter_id uuid not null references users(id),
+  reason text not null check (reason in ('arnaque','faux','interdit','autre')),
+  detail text check (char_length(detail) <= 500),
+  status text not null default 'open' check (status in ('open','closed')),
+  created_at timestamptz not null default now(),
+  unique (listing_id, reporter_id)
+);
+create index if not exists reports_open on reports (status, created_at desc);

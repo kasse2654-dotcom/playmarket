@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useActionState, useState } from "react";
 import { createListing, requestVerification } from "@/app/actions";
 import { commissionOf, fcfa, GAMES } from "@/lib/constants";
@@ -31,28 +32,57 @@ export function VerificationForm() {
   );
 }
 
-export function ListingForm({ userId }: { userId: string }) {
+export function ListingForm({ userId, policies }: { userId: string; policies: Record<string, string> }) {
   const [state, action] = useActionState(createListing, undefined);
   const [price, setPrice] = useState(0);
+  const [game, setGame] = useState("");
+  const [kind, setKind] = useState("service");
+  const accountsClosed = game !== "" && policies[game] === "forbidden";
+  const kinds = [
+    { v: "service", t: "Service", d: "Coaching, boosting, design" },
+    { v: "topup", t: "Recharge", d: "Diamants, CP, UC, coins" },
+    { v: "account", t: "Compte", d: accountsClosed ? "Fermé pour ce jeu" : policies[game] === "allowed" ? "Ouvert pour ce jeu" : "Sur validation" },
+  ];
   return (
-    <form action={action} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="label" htmlFor="game">Jeu</label>
-          <select id="game" name="game" required className="field" defaultValue="">
-            <option value="" disabled>Choisir…</option>
-            {GAMES.map((g) => <option key={g.slug} value={g.slug}>{g.name}</option>)}
-          </select>
+    <form action={action} className="space-y-6">
+      <fieldset>
+        <legend className="label">Jeu</legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {GAMES.map((g) => (
+            <label key={g.slug} className={`group relative block aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl ring-inset transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-3 ${game === g.slug ? "ring-2 ring-brand-3 shadow-[0_0_32px_#7c3aed66]" : "ring-1 ring-white/12 opacity-75 hover:opacity-100"}`}>
+              <Image src={g.image} alt="" fill sizes="(max-width:640px) 45vw, 160px" className="object-cover transition duration-500 group-hover:scale-105" />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/20 to-transparent" />
+              <span className="absolute inset-x-3 bottom-3 text-sm font-semibold text-white">{g.name}</span>
+              {game === g.slug && (
+                <span aria-hidden="true" className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-brand text-white">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </span>
+              )}
+              <input type="radio" name="game" value={g.slug} required className="sr-only" checked={game === g.slug} onChange={() => { setGame(g.slug); if (policies[g.slug] === "forbidden" && kind === "account") setKind("service"); }} />
+            </label>
+          ))}
         </div>
-        <div>
-          <label className="label" htmlFor="kind">Type</label>
-          <select id="kind" name="kind" className="field" defaultValue="account">
-            <option value="account">Compte</option>
-            <option value="topup">Recharge (diamants, CP, UC, coins)</option>
-            <option value="service">Service (boosting, coaching)</option>
-          </select>
+      </fieldset>
+
+      <fieldset>
+        <legend className="label">Ce que tu vends</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {kinds.map((k) => {
+            const off = k.v === "account" && accountsClosed;
+            return (
+              <label key={k.v} className={`flex flex-col rounded-2xl px-4 py-3 ring-inset transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-3 ${off ? "cursor-not-allowed opacity-45 ring-1 ring-white/10" : "cursor-pointer"} ${kind === k.v && !off ? "bg-brand/18 ring-2 ring-brand-3" : "bg-white/5 ring-1 ring-white/12 hover:bg-white/8"}`}>
+                <input type="radio" name="kind" value={k.v} disabled={off} checked={kind === k.v && !off} onChange={() => setKind(k.v)} className="sr-only" />
+                <span className="font-semibold">{k.t}</span>
+                <span className="text-xs text-mute">{k.d}</span>
+              </label>
+            );
+          })}
         </div>
-      </div>
+        {kind === "account" && !accountsClosed && (
+          <p className="mt-3 rounded-xl bg-coral/12 px-4 py-3 text-xs text-fg/85 ring-1 ring-coral/25 ring-inset">L&apos;éditeur du jeu peut bannir un compte revendu. Les acheteurs verront cet avertissement. Ne mets jamais de mot de passe dans l&apos;annonce.</p>
+        )}
+      </fieldset>
+
       <div><label className="label" htmlFor="title">Titre</label><input id="title" name="title" required minLength={4} maxLength={80} className="field" placeholder="ex : Compte niveau 72 avec skin Dragon Bleu" /></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="level">Niveau ou rang</label><input id="level" name="level" maxLength={40} className="field" placeholder="ex : Niveau 72, Légendaire" /></div>

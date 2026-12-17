@@ -38,7 +38,7 @@ export function PhotoPicker({ name, label, hint, capture }: { name: string; labe
     setBusy(false);
   }
   return (
-    <label className="group relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-white/5 p-4 text-center ring-1 ring-white/15 ring-inset transition hover:bg-white/8 focus-within:ring-2 focus-within:ring-brand-3">
+    <label className="group relative flex aspect-[16/10] cursor-pointer sm:aspect-[4/3] flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-white/5 p-4 text-center ring-1 ring-white/15 ring-inset transition hover:bg-white/8 focus-within:ring-2 focus-within:ring-brand-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {preview && <img src={preview} alt="" className="absolute inset-0 size-full object-cover" />}
       {preview && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />}

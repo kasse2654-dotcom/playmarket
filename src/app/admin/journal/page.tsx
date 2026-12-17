@@ -17,6 +17,8 @@ const ACTIONS: Record<string, { label: string; tone: "ok" | "bad" | "wait" | "mu
   "game.accounts_allowed": { label: "Comptes ouverts", tone: "ok" },
   "game.accounts_review": { label: "Comptes sur validation", tone: "wait" },
   "game.accounts_forbidden": { label: "Comptes interdits", tone: "bad" },
+  "report.listing_hidden": { label: "Annonce signalée masquée", tone: "bad" },
+  "report.closed": { label: "Signalement classé", tone: "mute" },
   "kyc.doc_viewed": { label: "Pièce consultée", tone: "mute" },
   "kyc.selfie_viewed": { label: "Selfie consulté", tone: "mute" },
 };

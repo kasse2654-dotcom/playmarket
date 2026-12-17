@@ -11,8 +11,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const [c] = await sql`select
     (select count(*)::int from listings where status = 'pending') as annonces,
     (select count(*)::int from users where seller_status = 'pending') as vendeurs,
-    (select count(*)::int from orders where status in ('payment_sent','dispute')) as commandes`;
-  const counts = { "/admin/annonces": Number(c.annonces), "/admin/vendeurs": Number(c.vendeurs), "/admin/commandes": Number(c.commandes) };
+    (select count(*)::int from orders where status in ('payment_sent','dispute')) as commandes,
+    (select count(distinct listing_id)::int from reports where status = 'open') as signalements`;
+  const counts = { "/admin/annonces": Number(c.annonces), "/admin/vendeurs": Number(c.vendeurs), "/admin/commandes": Number(c.commandes), "/admin/signalements": Number(c.signalements) };
 
   return (
     <div className="mx-auto grid w-full max-w-[1500px] flex-1 gap-4 p-3 sm:p-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">

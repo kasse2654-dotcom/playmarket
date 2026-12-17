@@ -210,3 +210,41 @@ export async function adminGamePolicy(fd: FormData) {
   revalidateAdmin();
   revalidatePath("/admin/jeux");
 }
+
+// ---------- Signalements ----------
+const REPORT_REASONS = ["arnaque", "faux", "interdit", "autre"];
+export async function reportListing(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await getMe();
+  if (!me) return { error: "Connecte-toi pour signaler une annonce." };
+  const listing = String(fd.get("listing") ?? "");
+  const reason = String(fd.get("reason") ?? "");
+  const detail = String(fd.get("detail") ?? "").trim().slice(0, 500) || null;
+  if (!REPORT_REASONS.includes(reason)) return { error: "Choisis une raison." };
+  const rows = await sql`select seller_id from listings where id = ${listing}`;
+  if (!rows[0]) return { error: "Annonce introuvable." };
+  if (rows[0].seller_id === me.id) return { error: "Tu ne peux pas signaler ta propre annonce." };
+  await sql`insert into reports (listing_id, reporter_id, reason, detail) values (${listing}, ${me.id}, ${reason}, ${detail})
+    on conflict (listing_id, reporter_id) do update set reason = excluded.reason, detail = excluded.detail, status = 'open', created_at = now()`;
+  revalidateAdmin();
+  revalidatePath("/admin/signalements");
+  return { ok: "Merci. L'équipe PlayMarket va regarder cette annonce." };
+}
+
+export async function adminReport(fd: FormData) {
+  const me = await admin();
+  const id = String(fd.get("id"));
+  const op = String(fd.get("op"));
+  const rows = await sql`select listing_id from reports where id = ${id}`;
+  if (!rows[0]) return;
+  const listing = String(rows[0].listing_id);
+  if (op === "hide") {
+    await sql`update listings set status = 'hidden' where id = ${listing}`;
+    await sql`update reports set status = 'closed' where listing_id = ${listing}`;
+    await logAdmin(me.id, "report.listing_hidden", "annonce", listing);
+  } else {
+    await sql`update reports set status = 'closed' where id = ${id}`;
+    await logAdmin(me.id, "report.closed", "annonce", listing);
+  }
+  revalidateAdmin();
+  revalidatePath("/admin/signalements");
+}

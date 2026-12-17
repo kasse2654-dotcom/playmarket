@@ -18,6 +18,8 @@ const LOG_LABEL: Record<string, string> = {
   "game.accounts_allowed": "a ouvert la vente de comptes pour",
   "game.accounts_review": "a mis sous validation la vente de comptes pour",
   "game.accounts_forbidden": "a interdit la vente de comptes pour",
+  "report.listing_hidden": "a masqué après signalement l'annonce",
+  "report.closed": "a classé un signalement sur",
   "kyc.doc_viewed": "a consulté la pièce de",
   "kyc.selfie_viewed": "a consulté le selfie de",
   "order.payment_confirmed": "a confirmé le paiement de la commande",

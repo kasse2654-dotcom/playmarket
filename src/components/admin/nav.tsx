@@ -6,6 +6,7 @@ const ITEMS = [
   { href: "/admin", label: "Tableau de bord", icon: "M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-4H4z" },
   { href: "/admin/annonces", label: "Annonces", icon: "M4 5h16v14H4z M4 9h16 M8 13h5" },
   { href: "/admin/vendeurs", label: "Vendeurs", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5" },
+  { href: "/admin/signalements", label: "Signalements", icon: "M5 21V4 M5 4h11l-2 4 2 4H5" },
   { href: "/admin/jeux", label: "Jeux", icon: "M6 9h12a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.5 1L15 16H9l-1.5 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3z M8 12v2 M7 13h2" },
   { href: "/admin/commandes", label: "Commandes et litiges", icon: "M6 6h15l-1.5 9h-12z M6 6L5 3H2 M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" },
   { href: "/admin/utilisateurs", label: "Utilisateurs", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1 M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M22 19v-1a4 4 0 0 0-3-3.9 M16 3.1a3.5 3.5 0 0 1 0 6.8" },

@@ -1,3 +1,4 @@
+import { ReportForm } from "@/components/report-form";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -108,15 +109,17 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
                 {l.seller?.username.slice(0, 1).toUpperCase()}
               </span>
               <div>
-                <p className="font-semibold">{l.seller?.username}</p>
+                <Link href={`/vendeur/${encodeURIComponent(l.seller?.username ?? "")}`} className="font-semibold hover:underline">{l.seller?.username}</Link>
                 <p className="text-sm text-mute">
                   {l.seller?.seller_status === "verified" ? <span className="text-mint">Identité vérifiée</span> : "Identité non vérifiée"}
                   {stats && stats.reviews_count > 0 && <> · ★ {stats.rating} ({stats.reviews_count} avis)</>}
-                  {stats && stats.sales_count > 0 && <> · {stats.sales_count} ventes</>}
+                  {stats && stats.sales_count > 0 && <> · {stats.sales_count} vente{stats.sales_count > 1 ? "s" : ""}</>}
                 </p>
               </div>
             </div>
           </div>
+
+          <ReportForm listing={l.id} />
 
           {l.kind === "account" && (
             <div role="note" className="rounded-2xl bg-coral/12 p-5 text-sm ring-1 ring-coral/30 ring-inset">
