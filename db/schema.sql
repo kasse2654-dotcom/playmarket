@@ -268,5 +268,14 @@ begin
   return true;
 end $$;
 
+create or replace function pay_mark_paid(p_order uuid, p_method text, p_ref text, p_amount integer) returns boolean language plpgsql as $$
+begin
+  update orders set status = 'paid', paid_at = now(), payment_method = p_method, payment_ref = left(p_ref, 60)
+  where id = p_order and status in ('awaiting_payment','payment_sent') and amount = p_amount;
+  if not found then return false; end if;
+  perform log_event(p_order, null, 'paid', 'Paiement confirmé par ' || case p_method when 'orange-money' then 'Orange Money' else 'Wave' end);
+  return true;
+end $$;
+
 -- ============ MODÉRATION AUTOMATIQUE ============
 alter table listings add column if not exists review_note text;

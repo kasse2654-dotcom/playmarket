@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Chat } from "@/components/chat";
-import { payWithWave } from "@/app/actions";
+import { payWith221, payWithWave } from "@/app/actions";
 import { ActionButton, DisputeForm, ReviewForm } from "@/components/order-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { getCheckout, WAVE_READY } from "@/lib/wave";
+import { getPayment, methodOf, PAY221_RAILS, PAY221_READY, paidFor, REF_PREFIX } from "@/lib/pay221";
 import { StatusBadge } from "@/components/status-badge";
 import { requireMe } from "@/lib/auth";
 import { COMMON_CHECKLIST, GAME_CHECKLIST } from "@/lib/checklists";
@@ -57,6 +58,16 @@ export default async function Page({ params, searchParams }: PageProps<"/command
       }
     } catch {}
   }
+  // Retour de 221 Pay : même vérification directe.
+  if (sp.paiement === "retour" && o.status === "awaiting_payment" && o.payment_ref?.startsWith(REF_PREFIX) && PAY221_READY) {
+    try {
+      const p = await getPayment(o.payment_ref.slice(REF_PREFIX.length));
+      if (paidFor(p, o.id)) {
+        const [r] = await sql`select pay_mark_paid(${o.id}, ${methodOf(p.rail)}, ${REF_PREFIX + p.id}, ${Number(p.amount)}) as ok`;
+        if (r?.ok) { o.status = "paid"; o.paid_at = new Date().toISOString(); }
+      }
+    } catch {}
+  }
   const [msgs, reviews] = await Promise.all([
     sql`select id::int, sender_id, body, created_at from messages where order_id = ${id} order by id`,
     sql`select rating from reviews where order_id = ${id}`,
@@ -101,11 +112,30 @@ export default async function Page({ params, searchParams }: PageProps<"/command
             <div className="mt-4 space-y-4">
               {o.status === "awaiting_payment" && isBuyer && (
                 <>
-                  <p>Paie <b className="text-brand">{fcfa(o.amount)}</b> avec Wave. L&apos;argent arrive sur le compte PlayMarket, pas chez le vendeur, et ta commande se met à jour toute seule.</p>
+                  <p>Paie <b className="text-brand">{fcfa(o.amount)}</b> avec {PAY221_READY ? "Wave ou Orange Money" : "Wave"}. L&apos;argent est gardé par PlayMarket, pas envoyé au vendeur, et ta commande se met à jour toute seule.</p>
                   {sp.paiement === "erreur" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Le paiement n&apos;a pas abouti. Tu peux réessayer.</p>}
-                  {sp.paiement === "indisponible" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Wave ne répond pas pour le moment. Réessaie dans quelques minutes.</p>}
-                  {sp.paiement === "ok" && <p role="status" className="rounded-xl bg-brand/15 px-4 py-3 text-sm text-brand-3">Paiement en cours de confirmation par Wave. Actualise la page dans un instant.</p>}
-                  {WAVE_READY ? (
+                  {sp.paiement === "numero" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Choisis Wave ou Orange Money et entre un numéro sénégalais valide, par exemple 77 123 45 67.</p>}
+                  {sp.paiement === "indisponible" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Le service de paiement ne répond pas pour le moment. Réessaie dans quelques minutes.</p>}
+                  {(sp.paiement === "ok" || sp.paiement === "retour") && <p role="status" className="rounded-xl bg-brand/15 px-4 py-3 text-sm text-brand-3">Paiement en cours de confirmation. Actualise la page dans un instant. Si tu as abandonné, tu peux payer à nouveau.</p>}
+                  {PAY221_READY ? (
+                    <form action={payWith221} className="space-y-4">
+                      <input type="hidden" name="order" value={o.id} />
+                      <fieldset className="grid gap-3 sm:grid-cols-2">
+                        <legend className="mb-2 text-sm text-mute">Payer avec</legend>
+                        {Object.entries(PAY221_RAILS).map(([rail, label], i) => (
+                          <label key={rail} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-brand/10">
+                            <input type="radio" name="rail" value={rail} defaultChecked={i === 0} className="accent-[var(--color-brand)]" />
+                            <span className="font-semibold">{label}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                      <label className="block">
+                        <span className="label">Ton numéro qui va payer</span>
+                        <input name="phone" type="tel" inputMode="tel" required defaultValue={o.buyer?.phone ?? ""} placeholder="77 123 45 67" className="field" />
+                      </label>
+                      <SubmitButton className="btn-brand min-h-13 w-full sm:w-auto" pendingText="Ouverture du paiement…">Payer {fcfa(o.amount)}</SubmitButton>
+                    </form>
+                  ) : WAVE_READY ? (
                     <form action={payWithWave}>
                       <input type="hidden" name="order" value={o.id} />
                       <SubmitButton className="btn min-h-13 w-full rounded-full bg-[#1dc4ff] px-6 font-semibold text-[#0b0b0d] hover:brightness-110 sm:w-auto" pendingText="Ouverture de Wave…">Payer {fcfa(o.amount)} avec Wave</SubmitButton>

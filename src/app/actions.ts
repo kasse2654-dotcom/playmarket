@@ -9,6 +9,7 @@ import { GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { dbError, sql } from "@/lib/db";
 import { AUTO_HIDE_REPORTS, autoReview } from "@/lib/moderation";
 import { createCheckout } from "@/lib/wave";
+import { createPayment, PAY221_RAILS, REF_PREFIX, type Rail } from "@/lib/pay221";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -284,6 +285,30 @@ export async function payWithWave(fd: FormData) {
     await sql`update orders set payment_method = 'wave', payment_ref = ${s.id} where id = ${id} and status = 'awaiting_payment'`;
     url = s.wave_launch_url;
   } catch {
+    redirect(`/commande/${id}?paiement=indisponible`);
+  }
+  redirect(url);
+}
+
+export async function payWith221(fd: FormData) {
+  const id = String(fd.get("order"));
+  if (!isUuid(id)) redirect("/mon-compte");
+  const me = await getMe();
+  if (!me) redirect(`/connexion?suite=/commande/${id}`);
+  const rail = String(fd.get("rail")) as Rail;
+  const phone = String(fd.get("phone") ?? "").replace(/[^\d+]/g, "");
+  if (!(rail in PAY221_RAILS) || !/^(\+?221)?7\d{8}$/.test(phone)) redirect(`/commande/${id}?paiement=numero`);
+  const [o] = await sql`select id, amount, buyer_id, status from orders where id = ${id}`;
+  if (!o || o.buyer_id !== me.id || o.status !== "awaiting_payment") redirect(`/commande/${id}`);
+  const h = await headers();
+  const base = `https://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  let url: string;
+  try {
+    const p = await createPayment({ orderId: id, amount: Number(o.amount), rail, phone, returnUrl: `${base}/commande/${id}?paiement=retour` });
+    await sql`update orders set payment_method = ${rail === "sn_orange" ? "orange-money" : "wave"}, payment_ref = ${REF_PREFIX + p.id} where id = ${id} and status = 'awaiting_payment'`;
+    url = p.checkout_url;
+  } catch (e) {
+    console.error("221 Pay", e);
     redirect(`/commande/${id}?paiement=indisponible`);
   }
   redirect(url);
