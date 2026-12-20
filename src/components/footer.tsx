@@ -23,6 +23,8 @@ export function Footer() {
             <li><Link href="/#comment" className="hover:text-fg">Comment ça marche</Link></li>
             <li><Link href="/vendre" className="hover:text-fg">Devenir vendeur</Link></li>
             <li><Link href="/regles" className="hover:text-fg">Règles de la plateforme</Link></li>
+            <li><Link href="/conditions" className="hover:text-fg">Conditions d&apos;utilisation</Link></li>
+            <li><Link href="/confidentialite" className="hover:text-fg">Confidentialité</Link></li>
           </ul>
         </div>
         <div>

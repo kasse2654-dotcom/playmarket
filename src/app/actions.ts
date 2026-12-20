@@ -195,6 +195,8 @@ export async function adminSeller(fd: FormData) {
   if (!["none", "verified", "banned"].includes(status) || !isUuid(id)) return;
   await sql`update users set seller_status = ${status} where id = ${id}`;
   if (status === "banned") await sql`update listings set status = 'hidden' where seller_id = ${id} and status in ('pending','active')`;
+  // Vérification refusée : on supprime les photos d'identité (politique de confidentialité).
+  if (status === "none") await sql`update users set id_doc = null, id_doc_type = null, id_selfie = null, id_selfie_type = null where id = ${id}`;
   await logAdmin(me.id, `seller.${status}`, "vendeur", id);
   revalidateAdmin();
 }
