@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CategoryArt } from "@/components/category-art";
 import { GlassCard } from "@/components/glass-card";
-import { HeroArt } from "@/components/hero-art";
+import { HeroMedia } from "@/components/hero-media";
 import { HeroSearch } from "@/components/hero-search";
 import { ListingCard } from "@/components/listing-card";
 import { Reveal } from "@/components/reveal";
@@ -57,32 +57,26 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative pt-16 sm:pt-24">
-        <div className="wrap hero-in text-center">
-          <p className="mx-auto mb-7 w-fit text-sm text-brand-3">The Gaming Marketplace You Can Trust</p>
-          <h1 className="h-display words mx-auto max-w-5xl text-[clamp(40px,7.4vw,96px)]" aria-label={TITLE}>
-            {TITLE.split(" ").map((w, i) => (
-              <span key={i} className="silver" style={{ ["--i" as string]: i }} aria-hidden="true">{w}&nbsp;</span>
-            ))}
-          </h1>
-          <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-mute sm:text-xl">
-            Coaching, design, montage, tournois, accessoires. Des vendeurs vérifiés, une messagerie intégrée et des avis liés à de vraies commandes.
+      <section className="relative -mt-[88px] flex min-h-[100svh] items-end overflow-hidden pb-14 pt-40 sm:pb-20">
+        <HeroMedia />
+        <div className="wrap hero-in relative">
+          <p className="mb-5 text-sm font-medium text-white/80">The Gaming Marketplace You Can Trust</p>
+          <h1 className="h-display max-w-4xl text-[clamp(42px,7vw,92px)] text-white">{TITLE}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
+            Coaching, design, montage, tournois, accessoires. Des vendeurs à l&apos;identité vérifiée et des avis liés à de vraies commandes.
           </p>
-          <div className="mt-10">
+          <div className="mt-9 max-w-2xl">
             <HeroSearch />
-            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-mute">
-              <Link href="/vendre" className="text-fg underline decoration-white/25 underline-offset-4 hover:decoration-white">Devenir vendeur</Link>
+            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
+              <Link href="/vendre" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Devenir vendeur</Link>
               {!PAYMENTS_OPEN && <span>Les achats ouvrent bientôt avec un paiement agréé</span>}
             </p>
           </div>
         </div>
-        <div className="wrap mt-16 sm:mt-20">
-          <HeroArt />
-        </div>
       </section>
 
       {/* JEUX */}
-      <section className="wrap mt-24" aria-labelledby="jeux">
+      <section className="wrap mt-20" aria-labelledby="jeux">
         <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <h2 id="jeux" className="h-display silver text-4xl sm:text-6xl">Choisis ton jeu.</h2>
           <Link href="/comptes" className="btn-ghost">Toutes les offres</Link>
@@ -118,8 +112,6 @@ export default function Home() {
 
       {/* CATÉGORIES */}
       <section className="wrap relative mt-28" aria-labelledby="categories">
-        <div aria-hidden="true" className="pointer-events-none absolute -z-10 -left-60 top-40 size-[620px] rounded-full bg-[radial-gradient(closest-side,#7c3aed66,transparent)] blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -z-10 -right-72 bottom-0 size-[620px] rounded-full bg-[radial-gradient(closest-side,#c026d340,transparent)] blur-3xl" />
         <Reveal className="mb-12 grid gap-4 lg:grid-cols-2 lg:items-end">
           <h2 id="categories" className="h-display silver text-4xl sm:text-6xl">Tout l&apos;univers gaming, au même endroit.</h2>
           <p className="max-w-md text-lg text-mute lg:justify-self-end">Six familles d&apos;offres, chacune relue par la modération avant publication.</p>
@@ -164,8 +156,6 @@ export default function Home() {
 
       {/* CONFIANCE */}
       <section className="wrap relative mt-28">
-        <div aria-hidden="true" className="pointer-events-none absolute -z-10 -right-40 -top-20 size-[620px] rounded-full bg-[radial-gradient(closest-side,#2563eb55,transparent)] blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -z-10 -left-56 top-1/2 size-[620px] rounded-full bg-[radial-gradient(closest-side,#7c3aed55,transparent)] blur-3xl" />
         <GlassCard className="glass-strong overflow-hidden rounded-[36px] p-6 sm:p-12">
           <Reveal className="grid gap-12 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
             <div>
@@ -187,7 +177,6 @@ export default function Home() {
 
       {/* COMMENT ÇA MARCHE */}
       <section id="comment" className="wrap relative mt-28">
-        <div aria-hidden="true" className="pointer-events-none absolute -z-10 left-1/3 -top-20 size-[620px] rounded-full bg-[radial-gradient(closest-side,#a855f740,transparent)] blur-3xl" />
         <Reveal>
           <h2 className="h-display silver max-w-2xl text-4xl sm:text-5xl">Comment ça marche</h2>
         </Reveal>
@@ -204,8 +193,9 @@ export default function Home() {
 
       {/* VENDEURS */}
       <section className="wrap mt-28">
-        <GlassCard className="glass-strong relative overflow-hidden rounded-[36px] px-6 py-16 text-center sm:px-12 sm:py-24">
-          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-full size-[700px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(closest-side,#a855f7aa,#7c3aed44_50%,transparent)] blur-xl" />
+        <GlassCard className="relative overflow-hidden rounded-[36px] px-6 py-16 ring-1 ring-white/12 ring-inset text-center sm:px-12 sm:py-24">
+          <Image src="/hero-gamers.jpg" alt="" fill sizes="100vw" className="object-cover object-[60%_50%]" />
+          <span aria-hidden="true" className="absolute inset-0 bg-black/70" />
           <Reveal className="relative">
             <h2 className="h-display silver mx-auto max-w-3xl text-4xl sm:text-6xl">Ouvre ta boutique gaming.</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-mute">Crée ta boutique, fais vérifier ton identité et publie tes offres gratuitement. La commission sera affichée avant l&apos;ouverture des paiements.</p>

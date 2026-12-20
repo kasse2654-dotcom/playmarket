@@ -2,7 +2,7 @@
 
 @theme {
   --color-night: #050508;
-  --color-ink: #09090f;
+  --color-ink: #0b0b0d;
   --color-ink-2: #11111b;
   --color-ink-3: #1a1a28;
   --color-line: #ffffff14;
@@ -31,21 +31,13 @@ body {
 
 /* ---------- Fond aurore (derrière tout le site, pour que le verre ait de la couleur à flouter) ---------- */
 .aurora { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; background: var(--color-ink); }
-.aurora i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .55; }
+.aurora i { display: none; }
 .aurora i:nth-child(1) { width: 55vw; height: 55vw; left: -12vw; top: -18vw; background: #7c3aed; }
 .aurora i:nth-child(2) { width: 42vw; height: 42vw; right: -10vw; top: 8vh; background: #c026d3; opacity: .35; }
 .aurora i:nth-child(3) { width: 48vw; height: 48vw; left: 30vw; top: 55vh; background: #2563eb; opacity: .28; }
 .aurora::after {
   content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@media (prefers-reduced-motion: no-preference) {
-  .aurora i:nth-child(1) { animation: drift1 26s ease-in-out infinite alternate; }
-  .aurora i:nth-child(2) { animation: drift2 32s ease-in-out infinite alternate; }
-  .aurora i:nth-child(3) { animation: drift3 38s ease-in-out infinite alternate; }
-  @keyframes drift1 { to { transform: translate(18vw, 14vh) scale(1.15); } }
-  @keyframes drift2 { to { transform: translate(-22vw, 20vh) scale(.9); } }
-  @keyframes drift3 { to { transform: translate(-16vw, -26vh) scale(1.1); } }
 }
 
 /* ---------- Verre ---------- */
@@ -133,4 +125,7 @@ body {
   @keyframes word { from { opacity: 0; transform: translateY(.35em); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
 }
 /* Texte en dégradé argenté pour les grands titres */
-.silver { background: linear-gradient(180deg, #fff 30%, #c4b5fd 120%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.silver { color: #fff; }
+
+/* Fond vidéo du hero : masquée si l'utilisateur réduit les animations (la photo reste) */
+@media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
