@@ -31,7 +31,7 @@ const STEPS = [
 
 const TRUST = [
   { t: "Identité vérifiée", d: "Un vendeur publie seulement après la vérification de son identité par un prestataire spécialisé.", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5" },
-  { t: "Offres contrôlées", d: "Chaque offre est relue. Ce qu'un éditeur de jeu ou la loi interdit n'est pas publié.", icon: "M9 11l3 3 8-8 M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
+  { t: "Offres contrôlées", d: "Chaque offre est contrôlée avant publication. Ce qu'un éditeur de jeu ou la loi interdit n'est pas publié.", icon: "M9 11l3 3 8-8 M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
   { t: "Avis authentiques", d: "Seul un acheteur qui a vraiment commandé peut noter le vendeur.", icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" },
   { t: "Zéro mot de passe", d: "PlayMarket ne te demandera jamais tes identifiants de jeu ni tes codes.", icon: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M3 3l18 18" },
 ];
@@ -114,7 +114,7 @@ export default function Home() {
       <section className="wrap relative mt-28" aria-labelledby="categories">
         <Reveal className="mb-12 grid gap-4 lg:grid-cols-2 lg:items-end">
           <h2 id="categories" className="h-display silver text-4xl sm:text-6xl">Tout l&apos;univers gaming, au même endroit.</h2>
-          <p className="max-w-md text-lg text-mute lg:justify-self-end">Six familles d&apos;offres, chacune relue par la modération avant publication.</p>
+          <p className="max-w-md text-lg text-mute lg:justify-self-end">Six familles d&apos;offres, chacune contrôlée avant publication.</p>
         </Reveal>
         <Reveal as="ul" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[230px] lg:grid-cols-4">
           {CATEGORIES.map((c, i) => {

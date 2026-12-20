@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: PageProps<"/mon-compte">) {
         </div>
       </div>
 
-      {publie && <p className="mt-6 rounded-xl bg-mint/15 px-4 py-3 text-mint">Annonce envoyée ! Elle sera en ligne après vérification par l&apos;équipe.</p>}
+      {publie && <p className="mt-6 rounded-xl bg-mint/15 px-4 py-3 text-mint">{publie === "auto" ? "Ton annonce est en ligne. Les acheteurs peuvent déjà la voir." : "Annonce envoyée ! Elle sera vérifiée avant d'être en ligne, en général sous 24 h."}</p>}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {[["Achats", b.length], ["Ventes terminées", s.filter((o) => o.status === "completed").length], ["Gagné", fcfa(earned)]].map(([k, v]) => (

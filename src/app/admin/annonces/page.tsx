@@ -14,14 +14,14 @@ export default async function Page({ searchParams }: PageProps<"/admin/annonces"
   const current = TABS.includes(String(statut) as (typeof TABS)[number]) ? String(statut) : "pending";
   const [counts, rows] = await Promise.all([
     sql`select status, count(*)::int as n from listings group by status`,
-    sql`select l.id, l.title, l.game, l.kind, l.price, l.images, l.created_at, l.status, u.username, u.seller_status
+    sql`select l.id, l.title, l.game, l.kind, l.price, l.images, l.created_at, l.status, l.review_note, u.username, u.seller_status
         from listings l join users u on u.id = l.seller_id where l.status = ${current} order by l.created_at desc limit 100`,
   ]);
   const n = (s: string) => Number(counts.find((c) => c.status === s)?.n ?? 0);
 
   return (
     <>
-      <PageHead title="Annonces" sub="Chaque offre est relue avant publication. Refuse tout ce qu'un éditeur de jeu ou la loi interdit, comme la vente de comptes." />
+      <PageHead title="Annonces" sub="Les offres propres de vendeurs vérifiés sont publiées automatiquement. Ici arrivent les offres douteuses et celles masquées après plusieurs signalements." />
       <Tabs base="/admin/annonces" current={current} items={TABS.map((t) => ({ key: t, label: LISTING_STATUS[t].label, count: n(t) }))} />
       {rows.length === 0 ? (
         <Empty>Aucune annonce dans cette liste.</Empty>
@@ -40,6 +40,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/annonces"
                   <span>{(l.images as string[]).length} image(s)</span>
                   <span>{dateFr(l.created_at)}</span>
                 </p>
+                {l.review_note ? <p className="mt-1 text-sm text-amber-300">{String(l.review_note)}</p> : null}
               </div>
               <span className="text-lg font-semibold tabular-nums tracking-[-0.03em]">{fcfa(Number(l.price))}</span>
               {current === "pending" ? (

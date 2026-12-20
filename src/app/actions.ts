@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { createSession, destroySession, getMe } from "@/lib/auth";
 import { GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { dbError, sql } from "@/lib/db";
+import { AUTO_HIDE_REPORTS, autoReview } from "@/lib/moderation";
 import { createCheckout } from "@/lib/wave";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -99,10 +100,16 @@ export async function createListing(_: FormState, fd: FormData): Promise<FormSta
     const [p] = await sql`select accounts from game_policies where game = ${game}`;
     if (!p || p.accounts === "forbidden") return { error: "La vente de comptes est fermée pour ce jeu." };
   }
-  await sql`insert into listings (seller_id, game, kind, title, description, level, highlights, price, images)
-    values (${me.id}, ${game}, ${kind}, ${title}, ${description}, ${level}, ${highlights}, ${price}, ${images})`;
+  const check = await autoReview({ sellerId: me.id, sellerStatus: me.seller_status, game, kind, price, text: [title, description, level ?? "", ...highlights].join("\n") });
+  const status = check.publish ? "active" : "pending";
+  const note = check.publish ? "Publiée automatiquement" : `À vérifier : ${check.reasons.join(", ")}`;
+  await sql`insert into listings (seller_id, game, kind, title, description, level, highlights, price, images, status, review_note)
+    values (${me.id}, ${game}, ${kind}, ${title}, ${description}, ${level}, ${highlights}, ${price}, ${images}, ${status}, ${note})`;
   revalidatePath("/mon-compte");
-  redirect("/mon-compte?publie=1");
+  revalidatePath("/comptes");
+  revalidatePath("/");
+  revalidateAdmin();
+  redirect(check.publish ? "/mon-compte?publie=auto" : "/mon-compte?publie=1");
 }
 
 // ---------- Commandes ----------
@@ -229,6 +236,9 @@ export async function reportListing(_: FormState, fd: FormData): Promise<FormSta
   if (rows[0].seller_id === me.id) return { error: "Tu ne peux pas signaler ta propre annonce." };
   await sql`insert into reports (listing_id, reporter_id, reason, detail) values (${listing}, ${me.id}, ${reason}, ${detail})
     on conflict (listing_id, reporter_id) do update set reason = excluded.reason, detail = excluded.detail, status = 'open', created_at = now()`;
+  const [c] = await sql`select count(*)::int as n from reports where listing_id = ${listing} and status = 'open'`;
+  if (Number(c.n) >= AUTO_HIDE_REPORTS)
+    await sql`update listings set status = 'hidden', review_note = 'Masquée automatiquement : plusieurs signalements' where id = ${listing} and status = 'active'`;
   revalidateAdmin();
   revalidatePath("/admin/signalements");
   return { ok: "Merci. L'équipe PlayMarket va regarder cette annonce." };

@@ -267,3 +267,6 @@ begin
   perform log_event(p_order, null, 'paid', 'Paiement Wave confirmé');
   return true;
 end $$;
+
+-- ============ MODÉRATION AUTOMATIQUE ============
+alter table listings add column if not exists review_note text;

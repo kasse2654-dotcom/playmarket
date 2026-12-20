@@ -33,13 +33,13 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
           <div className="relative px-6 py-14 sm:px-10 sm:py-20">
             <p className="text-sm text-white/70">{gm.genre}</p>
             <h1 className="h-display mt-1 text-4xl text-white sm:text-6xl">Offres {gm.name}</h1>
-            <p className="mt-3 max-w-md text-white/75">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
+            <p className="mt-3 max-w-md text-white/75">Des offres publiées par des vendeurs vérifiés et contrôlées automatiquement.</p>
           </div>
         </div>
       ) : (
         <>
           <h1 className="h-display text-4xl">Toutes les offres</h1>
-          <p className="mt-2 text-mute">Des offres publiées par des vendeurs vérifiés et relues par la modération.</p>
+          <p className="mt-2 text-mute">Des offres publiées par des vendeurs vérifiés et contrôlées automatiquement.</p>
         </>
       )}
 
