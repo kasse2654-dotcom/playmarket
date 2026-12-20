@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Chat } from "@/components/chat";
-import { ActionButton, DisputeForm, PaymentForm, ReviewForm } from "@/components/order-actions";
+import { payWithWave } from "@/app/actions";
+import { ActionButton, DisputeForm, ReviewForm } from "@/components/order-actions";
+import { SubmitButton } from "@/components/submit-button";
+import { getCheckout, WAVE_READY } from "@/lib/wave";
 import { StatusBadge } from "@/components/status-badge";
 import { requireMe } from "@/lib/auth";
 import { COMMON_CHECKLIST, GAME_CHECKLIST } from "@/lib/checklists";
-import { fcfa, gameBySlug, isPast, ORDER_STEPS, PAY_NUMBERS } from "@/lib/constants";
+import { fcfa, gameBySlug, isPast, ORDER_STEPS } from "@/lib/constants";
 import { sql } from "@/lib/db";
 import type { Order } from "@/lib/types";
 
@@ -25,8 +28,9 @@ function stepIndex(status: string) {
 const fmt = (d: string | null) =>
   d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Africa/Dakar", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
 
-export default async function Page({ params }: PageProps<"/commande/[id]">) {
+export default async function Page({ params, searchParams }: PageProps<"/commande/[id]">) {
   const { id } = await params;
+  const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const me = await requireMe(`/commande/${id}`);
   const [row] = await sql`
@@ -43,6 +47,16 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
     seller: { username: row.seller_username, phone: row.seller_phone },
   } as unknown as Order;
   if (o.buyer_id !== me.id && o.seller_id !== me.id && me.role !== "admin") notFound();
+  // Retour de Wave : on vérifie directement le paiement, au cas où le webhook n'est pas encore arrivé.
+  if (sp.paiement === "ok" && o.status === "awaiting_payment" && o.payment_ref?.startsWith("cos-") && WAVE_READY) {
+    try {
+      const w = await getCheckout(o.payment_ref);
+      if (w.payment_status === "succeeded" && w.client_reference === o.id && w.currency === "XOF") {
+        const [r] = await sql`select wave_mark_paid(${o.id}, ${w.id}, ${Number(w.amount)}) as ok`;
+        if (r?.ok) { o.status = "paid"; o.paid_at = new Date().toISOString(); }
+      }
+    } catch {}
+  }
   const [msgs, reviews] = await Promise.all([
     sql`select id::int, sender_id, body, created_at from messages where order_id = ${id} order by id`,
     sql`select rating from reviews where order_id = ${id}`,
@@ -87,21 +101,19 @@ export default async function Page({ params }: PageProps<"/commande/[id]">) {
             <div className="mt-4 space-y-4">
               {o.status === "awaiting_payment" && isBuyer && (
                 <>
-                  <p>Envoie <b className="text-brand">{fcfa(o.amount)}</b> à PlayMarket, puis indique la référence de la transaction.</p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-[#1dc4ff]/12 p-4">
-                      <p className="text-sm text-mute">Wave</p>
-                      <p className="font-display text-xl font-bold">{PAY_NUMBERS.wave || "Numéro bientôt"}</p>
-                    </div>
-                    {PAY_NUMBERS.orange && (
-                      <div className="rounded-xl bg-[#ff7900]/12 p-4">
-                        <p className="text-sm text-mute">Orange Money</p>
-                        <p className="font-display text-xl font-bold">{PAY_NUMBERS.orange}</p>
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-sm text-mute">Dans le motif du paiement, écris : <b className="text-fg">PlayMarket #{o.number}</b>. Ne paie jamais le vendeur directement.</p>
-                  <PaymentForm order={o.id} orange={Boolean(PAY_NUMBERS.orange)} />
+                  <p>Paie <b className="text-brand">{fcfa(o.amount)}</b> avec Wave. L&apos;argent arrive sur le compte PlayMarket, pas chez le vendeur, et ta commande se met à jour toute seule.</p>
+                  {sp.paiement === "erreur" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Le paiement n&apos;a pas abouti. Tu peux réessayer.</p>}
+                  {sp.paiement === "indisponible" && <p role="alert" className="rounded-xl bg-coral/15 px-4 py-3 text-sm text-coral">Wave ne répond pas pour le moment. Réessaie dans quelques minutes.</p>}
+                  {sp.paiement === "ok" && <p role="status" className="rounded-xl bg-brand/15 px-4 py-3 text-sm text-brand-3">Paiement en cours de confirmation par Wave. Actualise la page dans un instant.</p>}
+                  {WAVE_READY ? (
+                    <form action={payWithWave}>
+                      <input type="hidden" name="order" value={o.id} />
+                      <SubmitButton className="btn min-h-13 w-full rounded-full bg-[#1dc4ff] px-6 font-semibold text-[#0b0b0d] hover:brightness-110 sm:w-auto" pendingText="Ouverture de Wave…">Payer {fcfa(o.amount)} avec Wave</SubmitButton>
+                    </form>
+                  ) : (
+                    <p className="text-mute">Le paiement en ligne n&apos;est pas encore activé.</p>
+                  )}
+                  <p className="text-sm text-mute">Ne paie jamais le vendeur directement, ni par un autre moyen.</p>
                   <ActionButton order={o.id} action="cancel" className="btn-ghost btn-sm" confirm="Annuler cette commande ? L'annonce redeviendra disponible.">Annuler la commande</ActionButton>
                 </>
               )}

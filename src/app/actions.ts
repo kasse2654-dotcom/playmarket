@@ -2,10 +2,12 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, getMe } from "@/lib/auth";
 import { GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { dbError, sql } from "@/lib/db";
+import { createCheckout } from "@/lib/wave";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -249,4 +251,30 @@ export async function adminReport(fd: FormData) {
   }
   revalidateAdmin();
   revalidatePath("/admin/signalements");
+}
+
+// ---------- Paiement Wave ----------
+export async function payWithWave(fd: FormData) {
+  const id = String(fd.get("order"));
+  if (!isUuid(id)) redirect("/mon-compte");
+  const me = await getMe();
+  if (!me) redirect(`/connexion?suite=/commande/${id}`);
+  const [o] = await sql`select id, amount, buyer_id, status from orders where id = ${id}`;
+  if (!o || o.buyer_id !== me.id || o.status !== "awaiting_payment") redirect(`/commande/${id}`);
+  const h = await headers();
+  const base = `https://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  let url: string;
+  try {
+    const s = await createCheckout({
+      amount: Number(o.amount),
+      reference: id,
+      successUrl: `${base}/commande/${id}?paiement=ok`,
+      errorUrl: `${base}/commande/${id}?paiement=erreur`,
+    });
+    await sql`update orders set payment_method = 'wave', payment_ref = ${s.id} where id = ${id} and status = 'awaiting_payment'`;
+    url = s.wave_launch_url;
+  } catch {
+    redirect(`/commande/${id}?paiement=indisponible`);
+  }
+  redirect(url);
 }

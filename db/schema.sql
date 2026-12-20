@@ -256,3 +256,14 @@ create table if not exists reports (
   unique (listing_id, reporter_id)
 );
 create index if not exists reports_open on reports (status, created_at desc);
+
+-- ============ PAIEMENT WAVE (API Checkout) ============
+-- Marque une commande payée après confirmation par Wave. Sans effet si elle l'est déjà.
+create or replace function wave_mark_paid(p_order uuid, p_session text, p_amount integer) returns boolean language plpgsql as $$
+begin
+  update orders set status = 'paid', paid_at = now(), payment_method = 'wave', payment_ref = p_session
+  where id = p_order and status in ('awaiting_payment','payment_sent') and amount = p_amount;
+  if not found then return false; end if;
+  perform log_event(p_order, null, 'paid', 'Paiement Wave confirmé');
+  return true;
+end $$;
