@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Vendre" };
 
 const STEPS = [
   { t: "Vérifie ton identité", d: "Ta carte d'identité et un selfie avec la carte. Une seule fois." },
-  { t: "Publie ton offre", d: "La modération la relit avant de la mettre en ligne." },
+  { t: "Publie ton offre", d: "Elle est contrôlée, puis mise en ligne." },
   { t: "Livre et sois payé", d: "Les paiements passeront par un prestataire agréé dès l'ouverture des achats." },
 ];
 

@@ -39,7 +39,7 @@ export function ListingForm({ userId, policies }: { userId: string; policies: Re
   const [kind, setKind] = useState("service");
   const accountsClosed = game !== "" && policies[game] === "forbidden";
   const kinds = [
-    { v: "service", t: "Service", d: "Coaching, boosting, design" },
+    { v: "service", t: "Service", d: "Coaching, design, montage" },
     { v: "topup", t: "Recharge", d: "Diamants, CP, UC, coins" },
     { v: "account", t: "Compte", d: accountsClosed ? "Fermé pour ce jeu" : policies[game] === "allowed" ? "Ouvert pour ce jeu" : "Sur validation" },
   ];
@@ -47,7 +47,7 @@ export function ListingForm({ userId, policies }: { userId: string; policies: Re
     <form action={action} className="space-y-6">
       <fieldset>
         <legend className="label">Jeu</legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {GAMES.map((g) => (
             <label key={g.slug} className={`group relative block aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl ring-inset transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-3 ${game === g.slug ? "ring-2 ring-brand-3 shadow-[0_0_32px_#7c3aed66]" : "ring-1 ring-white/12 opacity-75 hover:opacity-100"}`}>
               <Image src={g.image} alt="" fill sizes="(max-width:640px) 45vw, 160px" className="object-cover transition duration-500 group-hover:scale-105" />
@@ -83,7 +83,7 @@ export function ListingForm({ userId, policies }: { userId: string; policies: Re
         )}
       </fieldset>
 
-      <div><label className="label" htmlFor="title">Titre</label><input id="title" name="title" required minLength={4} maxLength={80} className="field" placeholder="ex : Compte niveau 72 avec skin Dragon Bleu" /></div>
+      <div><label className="label" htmlFor="title">Titre</label><input id="title" name="title" required minLength={4} maxLength={80} className="field" placeholder="ex : Coaching eFootball, analyse de 3 matchs" /></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="level">Niveau ou rang</label><input id="level" name="level" maxLength={40} className="field" placeholder="ex : Niveau 72, Légendaire" /></div>
         <div>
@@ -97,7 +97,7 @@ export function ListingForm({ userId, policies }: { userId: string; policies: Re
       <Uploader name="images" userId={userId} label="Captures du compte (6 maximum)" hint="Captures récentes : pseudo, niveau, skins, inventaire. La première sert de photo principale." />
       <Msg s={state} />
       <SubmitButton pendingText="Publication…">Publier l&apos;annonce</SubmitButton>
-      <p className="text-xs text-mute">L&apos;équipe PlayMarket vérifie chaque annonce avant de la mettre en ligne.</p>
+      <p className="text-xs text-mute">Chaque annonce est contrôlée avant publication. Si un point doit être vérifié, l&apos;équipe PlayMarket la relit d&apos;abord.</p>
     </form>
   );
 }
