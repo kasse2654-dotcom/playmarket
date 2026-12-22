@@ -113,13 +113,6 @@ body {
 
 /* Apparition au défilement : flou → net, enfants en cascade */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal > * { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(10px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1), filter .9s cubic-bezier(.2, .7, .2, 1); }
-  .reveal[data-shown] > * { opacity: 1; transform: none; filter: none; }
-  .reveal[data-shown] > *:nth-child(2) { transition-delay: .08s; }
-  .reveal[data-shown] > *:nth-child(3) { transition-delay: .16s; }
-  .reveal[data-shown] > *:nth-child(4) { transition-delay: .24s; }
-  .reveal[data-shown] > *:nth-child(5) { transition-delay: .32s; }
-  .reveal[data-shown] > *:nth-child(6) { transition-delay: .4s; }
   /* Titre du hero, mot par mot */
   .words > span { display: inline-block; animation: word 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms + .1s); }
   @keyframes word { from { opacity: 0; transform: translateY(.35em); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }

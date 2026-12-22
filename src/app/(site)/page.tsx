@@ -30,7 +30,7 @@ const STEPS = [
 ];
 
 const TRUST = [
-  { t: "Identité vérifiée", d: "Un vendeur publie seulement après la vérification de son identité par un prestataire spécialisé.", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5" },
+  { t: "Identité vérifiée", d: "Un vendeur publie seulement après le contrôle de sa pièce d'identité et d'un selfie par l'équipe PlayMarket.", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5 4.5-5" },
   { t: "Offres contrôlées", d: "Chaque offre est contrôlée avant publication. Ce qu'un éditeur de jeu ou la loi interdit n'est pas publié.", icon: "M9 11l3 3 8-8 M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" },
   { t: "Avis authentiques", d: "Seul un acheteur qui a vraiment commandé peut noter le vendeur.", icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" },
   { t: "Zéro mot de passe", d: "PlayMarket ne te demandera jamais tes identifiants de jeu ni tes codes.", icon: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M3 3l18 18" },
@@ -116,7 +116,7 @@ export default function Home() {
           <h2 id="categories" className="h-display silver text-4xl sm:text-6xl">Tout l&apos;univers gaming, au même endroit.</h2>
           <p className="max-w-md text-lg text-mute lg:justify-self-end">Six familles d&apos;offres, chacune contrôlée avant publication.</p>
         </Reveal>
-        <Reveal as="ul" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[230px] lg:grid-cols-4">
+        <Reveal as="ul" className="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[230px] lg:grid-cols-4">
           {CATEGORIES.map((c, i) => {
             const big = i === 0;
             const small = !big && !BENTO[c.slug];
@@ -125,9 +125,9 @@ export default function Home() {
                 as="li"
                 tilt={big ? 4 : 7}
                 key={c.slug}
-                className={`glass group flex ${big ? "min-h-[400px]" : "min-h-[230px]"} flex-col overflow-hidden rounded-[28px] p-7 ${BENTO[c.slug]} ${big ? "bg-[radial-gradient(120%_100%_at_0%_0%,#8b5cf699,#7c3aed33_50%,transparent)]" : ""}`}
+                className={`glass group flex ${big ? "col-span-2 min-h-[340px] sm:min-h-[400px]" : "min-h-[170px] sm:min-h-[230px]"} flex-col overflow-hidden rounded-[24px] p-5 sm:rounded-[28px] sm:p-7 ${BENTO[c.slug]} ${big ? "bg-[radial-gradient(120%_100%_at_0%_0%,#8b5cf699,#7c3aed33_50%,transparent)]" : ""}`}
               >
-                <div className={`pointer-events-none absolute transition duration-700 group-hover:scale-[1.06] ${
+                <div className={`pointer-events-none absolute ${big ? "" : "hidden sm:block"} transition duration-700 group-hover:scale-[1.06] ${
                   big ? "inset-x-6 bottom-6 top-[48%] text-white/70 sm:inset-x-8 sm:top-[42%]" : small ? "right-5 top-5 size-16 text-brand-3/45" : "-right-2 bottom-3 h-[62%] w-[56%] text-brand-3/60"
                 }`}>
                   <CategoryArt slug={c.slug} />
@@ -135,7 +135,7 @@ export default function Home() {
                 <span className="relative grid size-11 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/20 ring-inset">
                   <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
                 </span>
-                <h3 className={`relative mt-5 font-semibold tracking-[-0.03em] ${big ? "text-3xl sm:text-4xl" : "text-xl"}`}>{c.name}</h3>
+                <h3 className={`relative mt-4 font-semibold tracking-[-0.03em] sm:mt-5 ${big ? "text-3xl sm:text-4xl" : "text-lg sm:text-xl"}`}>{c.name}</h3>
                 <p className={`relative mt-2 text-sm leading-relaxed text-mute ${big || small ? "max-w-sm" : "lg:max-w-[50%]"} ${big ? "text-white/75" : ""}`}>{c.d}</p>
               </GlassCard>
             );
@@ -147,7 +147,7 @@ export default function Home() {
       <section className="wrap mt-28">
         <Reveal className="mb-8 flex items-end justify-between gap-4">
           <h2 className="h-display silver text-3xl sm:text-5xl">Dernières offres</h2>
-          <Link href="/comptes" className="shrink-0 text-sm text-mute hover:text-fg">Tout voir</Link>
+          <Link href="/comptes" className="btn-ghost btn-sm shrink-0">Toutes les offres</Link>
         </Reveal>
         <Suspense fallback={<div className="glass h-72 animate-pulse rounded-[32px]" />}>
           <Latest />
