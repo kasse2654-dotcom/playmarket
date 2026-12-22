@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { motionOn } from "@/lib/motion";
 
 const IDEAS = ["un coach eFootball", "un logo pour ton équipe", "un monteur pour tes vidéos", "un arbitre pour ton tournoi", "une manette pro"];
 
@@ -8,7 +9,7 @@ export function HeroSearch() {
   const [i, setI] = useState(0);
   const [focus, setFocus] = useState(false);
   useEffect(() => {
-    if (focus || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (focus || !motionOn()) return;
     const t = setInterval(() => setI((n) => (n + 1) % IDEAS.length), 2600);
     return () => clearInterval(t);
   }, [focus]);
@@ -31,7 +32,7 @@ export function HeroSearch() {
         />
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-nowrap [mask-image:linear-gradient(90deg,#000_85%,transparent)] text-base text-mute peer-[:not(:placeholder-shown)]:hidden sm:text-lg">
           Trouve&nbsp;
-          <span key={i} className="text-fg/90 motion-safe:animate-[rise_.5s_cubic-bezier(.2,.7,.2,1)_both]">{IDEAS[i]}</span>
+          <span key={i} className="text-fg/90 motion-ok:animate-[rise_.5s_cubic-bezier(.2,.7,.2,1)_both]">{IDEAS[i]}</span>
         </span>
       </div>
       <button className="btn-brand min-h-12 shrink-0 px-4 sm:px-7" aria-label="Rechercher">

@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { GAMES } from "@/lib/constants";
+import { motionOn } from "@/lib/motion";
 
 // Le paquet de cartes de jeux en 3D, dans le hero.
 // La 3D est posée en CSS : elle se voit même sans animation.
@@ -19,7 +20,7 @@ export function HeroDeck() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !motionOn()) return;
     let raf = 0;
     let tx = 0, ty = 0, cx = 0, cy = 0;
     const loop = () => {
@@ -61,7 +62,7 @@ export function HeroDeck() {
             <div
               key={g.slug}
               className="deck-card"
-              style={{ "--x": p.x, "--y": p.y, "--z": p.z, "--r": p.r, "--c": g.color } as React.CSSProperties}
+              style={{ "--x": p.x, "--y": p.y, "--z": p.z, "--r": p.r, "--i": i } as React.CSSProperties}
             >
               <Image src={g.image} alt="" fill sizes="(max-width:640px) 40vw, 220px" className="object-cover" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />

@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { motionOn } from "@/lib/motion";
 
 type Props = React.HTMLAttributes<HTMLElement> & { as?: "div" | "li" | "article"; tilt?: number };
 
@@ -16,7 +17,7 @@ export function GlassCard({ as = "div", tilt = 0, className = "", children, ...r
     el.style.setProperty("--x", `${x * 100}%`);
     el.style.setProperty("--y", `${y * 100}%`);
     el.style.setProperty("--o", "1");
-    if (tilt && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (tilt && motionOn()) {
       el.style.setProperty("--rx", `${(0.5 - y) * tilt}deg`);
       el.style.setProperty("--ry", `${(x - 0.5) * tilt}deg`);
     }

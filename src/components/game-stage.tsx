@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { motionOn } from "@/lib/motion";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => 1 - (1 - t) ** 3;
@@ -13,7 +14,7 @@ export function GameStage({ children, className = "" }: { children: React.ReactN
 
   useEffect(() => {
     const ul = ref.current;
-    if (!ul || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!ul || !motionOn()) return;
     const cards = [...ul.children] as HTMLElement[];
     const wide = matchMedia("(min-width: 640px)");
     let raf = 0;

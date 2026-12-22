@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { CategoryArt } from "@/components/category-art";
 import { GlassCard } from "@/components/glass-card";
 import { HeroDeck } from "@/components/hero-deck";
@@ -8,6 +8,8 @@ import { HeroMedia } from "@/components/hero-media";
 import { HeroSearch } from "@/components/hero-search";
 import { GameStage } from "@/components/game-stage";
 import { ListingCard } from "@/components/listing-card";
+import { MotionScope } from "@/components/motion-scope";
+import { MotionToggle } from "@/components/motion-toggle";
 import { Parallax } from "@/components/parallax";
 import { Reveal } from "@/components/reveal";
 import { CATEGORIES, GAMES, PAYMENTS_OPEN } from "@/lib/constants";
@@ -59,6 +61,7 @@ async function Latest() {
 export default function Home() {
   return (
     <>
+      <MotionScope />
       {/* HERO */}
       <section className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28 sm:pb-20">
         <Parallax speed={0.35} scale={0.08} className="absolute inset-0">
@@ -68,7 +71,13 @@ export default function Home() {
         <div className="wrap relative grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
           <div className="hero-in">
             <p className="mb-5 text-sm font-medium text-white/80">The Gaming Marketplace You Can Trust</p>
-            <h1 className="h-display max-w-3xl text-[clamp(38px,5.6vw,80px)] text-white">{TITLE}</h1>
+            <h1 className="h-display max-w-3xl text-[clamp(38px,5.6vw,80px)] text-white">
+              <span className="words">
+                {TITLE.split(" ").map((w, i) => (
+                  <Fragment key={i}><span><span style={{ "--i": i } as React.CSSProperties}>{w}</span></span>{" "}</Fragment>
+                ))}
+              </span>
+            </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
               Coaching, design, montage, tournois, accessoires. Des vendeurs à l&apos;identité vérifiée et des avis liés à de vraies commandes.
             </p>
@@ -77,6 +86,7 @@ export default function Home() {
               <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
                 <Link href="/vendre" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Devenir vendeur</Link>
                 {!PAYMENTS_OPEN && <span>Les achats ouvrent bientôt avec un paiement agréé</span>}
+                <MotionToggle onlyOff className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white" />
               </p>
             </div>
           </div>
@@ -151,11 +161,12 @@ export default function Home() {
                 as="li"
                 tilt={big ? 4 : 7}
                 key={c.slug}
-                className={`glass group flex ${big ? "col-span-2 min-h-[340px] sm:min-h-[400px]" : "min-h-[170px] sm:min-h-[230px]"} flex-col overflow-hidden rounded-2xl p-5  sm:p-7 ${BENTO[c.slug]}`}
+                data-scene=""
+                className={`glass group flex ${big ? "col-span-2 min-h-[370px] sm:min-h-[400px]" : "min-h-[170px] sm:min-h-[230px]"} flex-col overflow-hidden rounded-2xl p-5  sm:p-7 ${BENTO[c.slug]}`}
                 style={big ? { background: "repeating-linear-gradient(135deg,#ffffff0f 0 2px,transparent 2px 14px), linear-gradient(150deg,#7c3aed,#3b1585 75%)", boxShadow: "inset 0 0 0 1px #ffffff33" } : undefined}
               >
                 <div className={`pointer-events-none absolute ${big ? "" : "hidden sm:block"} transition duration-700 group-hover:scale-[1.06] ${
-                  big ? "inset-x-6 bottom-6 top-[48%] text-white/70 sm:inset-x-8 sm:top-[42%]" : small ? "right-5 top-5 size-16 text-brand-3/45" : "-right-2 bottom-3 h-[62%] w-[56%] text-brand-3/60"
+                  big ? "inset-x-6 bottom-6 top-[54%] text-white/70 sm:inset-x-8 sm:top-[42%]" : small ? "right-5 top-5 size-16 text-brand-3/45" : "-right-2 bottom-3 h-[62%] w-[56%] text-brand-3/60"
                 }`}>
                   <CategoryArt slug={c.slug} />
                 </div>
@@ -189,10 +200,10 @@ export default function Home() {
               <h2 className="h-display silver text-4xl sm:text-5xl">Ce qu&apos;on contrôle, on te le dit.</h2>
               <p className="mt-5 max-w-md text-lg text-mute">Pas de fausses promesses. Voici exactement ce que PlayMarket vérifie, pour que tu saches à qui tu as affaire.</p>
             </div>
-            <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
-              {TRUST.map((x) => (
+            <ul data-scene="" className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+              {TRUST.map((x, i) => (
                 <li key={x.t}>
-                  <svg viewBox="0 0 24 24" className="size-6 text-brand-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={x.icon} /></svg>
+                  <svg viewBox="0 0 24 24" className="size-6 text-brand-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="draw" pathLength={1} style={{ "--d": i * 120 } as React.CSSProperties} d={x.icon} /></svg>
                   <h3 className="mt-4 text-lg font-semibold tracking-[-0.02em]">{x.t}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-mute">{x.d}</p>
                 </li>
@@ -207,21 +218,30 @@ export default function Home() {
         <Reveal>
           <h2 className="h-display silver max-w-2xl text-4xl sm:text-5xl">Comment ça marche</h2>
         </Reveal>
-        <Reveal as="ol" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol data-progress="" className="mt-12 grid gap-4 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <GlassCard as="li" key={s.t} tilt={6} className="glass rounded-2xl p-6">
-              <span className="grid size-9 place-items-center rounded-md bg-brand text-sm font-bold">{i + 1}</span>
-              <h3 className="mt-6 text-lg font-semibold tracking-[-0.02em]">{s.t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-mute">{s.d}</p>
-            </GlassCard>
+            <li key={s.t} className="step relative pl-14 lg:pl-0 lg:pt-14" style={{ "--i": i } as React.CSSProperties}>
+              {i < STEPS.length - 1 && (
+                <span aria-hidden="true" className="absolute -bottom-4 left-[17px] top-9 w-0.5 bg-white/12 lg:-right-4 lg:bottom-auto lg:left-9 lg:top-[17px] lg:h-0.5 lg:w-auto">
+                  <span className="step-fill block size-full bg-brand-2" />
+                </span>
+              )}
+              <span className="step-node absolute left-0 top-0 grid size-9 place-items-center rounded-md text-sm font-bold">{i + 1}</span>
+              <GlassCard tilt={6} className="glass h-full rounded-2xl p-6">
+                <h3 className="text-lg font-semibold tracking-[-0.02em]">{s.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-mute">{s.d}</p>
+              </GlassCard>
+            </li>
           ))}
-        </Reveal>
+        </ol>
       </section>
 
       {/* VENDEURS */}
       <section className="wrap mt-28">
         <GlassCard className="relative overflow-hidden rounded-2xl px-6 py-16 ring-1 ring-white/12 ring-inset sm:px-12 sm:py-24">
-          <Image src="/hero-gamers.jpg" alt="" fill sizes="100vw" className="object-cover object-[60%_50%]" />
+          <div data-progress="" className="absolute inset-0">
+            <Image src="/hero-gamers.jpg" alt="" fill sizes="100vw" className="zoom object-cover object-[60%_50%]" />
+          </div>
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/10" />
           <Reveal className="relative">
             <h2 className="h-display silver max-w-2xl text-4xl sm:text-6xl">Ouvre ta boutique gaming.</h2>

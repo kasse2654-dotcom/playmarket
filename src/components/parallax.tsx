@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { motionOn } from "@/lib/motion";
 
 // Couche qui glisse plus lentement que la page pendant le défilement, pour donner de la profondeur au hero.
 // Seulement en haut de page (tant que la couche est visible). Désactivé si l'utilisateur réduit les animations.
@@ -7,7 +8,7 @@ export function Parallax({ speed = 0.3, scale = 0, className = "", children }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !motionOn()) return;
     let raf = 0;
     const render = () => {
       raf = 0;

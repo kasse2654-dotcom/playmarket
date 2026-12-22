@@ -1,3 +1,4 @@
+import { MotionToggle } from "./motion-toggle";
 import Link from "next/link";
 import { Logo } from "./logo";
 import { CATEGORIES, WHATSAPP } from "@/lib/constants";
@@ -35,8 +36,9 @@ export function Footer() {
           <p className="mt-3 text-sm text-mute">Paiements : ouverture prochaine avec un prestataire agréé.</p>
         </div>
       </div>
-      <div className="wrap border-t border-line py-6 text-xs text-mute">
-        © {new Date().getFullYear()} PlayMarket
+      <div className="wrap flex items-center justify-between gap-4 border-t border-line py-4 text-xs text-mute">
+        <span>© {new Date().getFullYear()} PlayMarket</span>
+        <MotionToggle className="min-h-11 underline underline-offset-4 hover:text-fg" />
       </div>
     </footer>
   );
