@@ -49,7 +49,7 @@ export default async function Page() {
           </div>
         </aside>
 
-        <section className="glass-strong rounded-[28px] p-5 sm:p-8">
+        <section className="glass-strong rounded-2xl p-5 sm:p-8">
           {st === "banned" ? (
             <p className="text-coral">Ton compte vendeur est bloqué. Contacte le support PlayMarket.</p>
           ) : st === "none" ? (

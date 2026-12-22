@@ -44,7 +44,7 @@ export default async function Page({ params }: PageProps<"/vendeur/[username]">)
 
   return (
     <div className="wrap py-10 sm:py-14">
-      <section className="glass-strong flex flex-col gap-6 rounded-[28px] p-6 sm:flex-row sm:items-center sm:p-8">
+      <section className="glass-strong flex flex-col gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-8">
         <span className="grid size-20 shrink-0 place-items-center rounded-full bg-[radial-gradient(120%_120%_at_0%_0%,#a855f7,#4c1d95)] text-3xl font-semibold text-white ring-1 ring-white/20 ring-inset">
           {s.username.slice(0, 1).toUpperCase()}
         </span>

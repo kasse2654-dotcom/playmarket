@@ -38,7 +38,7 @@ export default async function Page() {
       {rows.length === 0 ? (
         <Empty>Aucune action enregistrée pour l&apos;instant.</Empty>
       ) : (
-        <div className="glass overflow-hidden rounded-[28px]">
+        <div className="glass overflow-hidden rounded-2xl">
           <ol>
             {rows.map((l) => {
               const a = ACTIONS[String(l.action)] ?? { label: String(l.action), tone: "mute" as const };

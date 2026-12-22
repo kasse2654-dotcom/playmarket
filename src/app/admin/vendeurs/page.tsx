@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/vendeurs"
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {rows.map((u) => (
-            <div key={String(u.id)} className="glass rounded-[24px] p-5">
+            <div key={String(u.id)} className="glass rounded-2xl p-5">
               <div className="flex items-center gap-3">
                 <Avatar name={String(u.username)} size="size-11" />
                 <div className="min-w-0 flex-1">

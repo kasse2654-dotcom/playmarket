@@ -14,7 +14,7 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
 
 export function Panel({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`glass rounded-[28px] p-5 sm:p-6 ${className}`}>
+    <section className={`glass rounded-2xl p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-base font-semibold tracking-[-0.02em]">{title}</h2>}

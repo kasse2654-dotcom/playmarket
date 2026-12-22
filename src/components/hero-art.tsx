@@ -12,7 +12,7 @@ export function HeroArt() {
   return (
     <GlassCard
       tilt={5}
-      className="stage-in glass-strong mx-auto w-full max-w-[1080px] rounded-[32px] p-3 sm:p-4"
+      className="stage-in glass-strong mx-auto w-full max-w-[1080px] rounded-2xl p-3 sm:p-4"
       role="img"
       aria-label="Aperçu de l'interface PlayMarket : des offres de coaching, design et e-sport, avec vendeurs vérifiés et suivi de commande"
     >
@@ -21,7 +21,7 @@ export function HeroArt() {
         <span className="mx-auto hidden rounded-full bg-white/8 px-4 py-1 text-xs text-mute ring-1 ring-white/10 ring-inset sm:block">Aperçu de l&apos;interface</span>
       </div>
 
-      <div className="grid gap-3 rounded-[24px] bg-black/25 p-3 ring-1 ring-white/10 ring-inset sm:p-4 lg:grid-cols-[180px_minmax(0,1fr)_240px]">
+      <div className="grid gap-3 rounded-2xl bg-black/25 p-3 ring-1 ring-white/10 ring-inset sm:p-4 lg:grid-cols-[180px_minmax(0,1fr)_240px]">
         <div className="hidden flex-col gap-1 text-sm lg:flex">
           {["Toutes les offres", "Coaching", "Design gaming", "Création de contenu", "E-sport", "Produits"].map((c, i) => (
             <span key={c} className={`rounded-xl px-3 py-2 ${i === 0 ? "bg-white/12 text-fg ring-1 ring-white/15 ring-inset" : "text-mute"}`}>{c}</span>

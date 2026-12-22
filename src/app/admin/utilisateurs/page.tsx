@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/utilisate
       {rows.length === 0 ? (
         <Empty>Aucun utilisateur ne correspond.</Empty>
       ) : (
-        <div className="glass overflow-hidden rounded-[28px]">
+        <div className="glass overflow-hidden rounded-2xl">
           <ul>
             {rows.map((u) => {
               const st = SELLER_STATUS[String(u.seller_status)];

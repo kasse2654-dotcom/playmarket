@@ -82,8 +82,8 @@ export default async function Page() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((x) => (
-          <GlassCard key={x.label} tilt={6} className="glass rounded-[24px]">
-            <Link href={x.href} className="block rounded-[24px] p-5 outline-none focus-visible:ring-2 focus-visible:ring-brand-3">
+          <GlassCard key={x.label} tilt={6} className="glass rounded-2xl">
+            <Link href={x.href} className="block rounded-2xl p-5 outline-none focus-visible:ring-2 focus-visible:ring-brand-3">
               <p className="text-sm text-mute">{x.label}</p>
               <p className="mt-3 text-4xl font-semibold tabular-nums tracking-[-0.05em]">{x.value}</p>
               <p className="mt-1 text-xs text-mute">{x.note}</p>

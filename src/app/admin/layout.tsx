@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="mx-auto grid w-full max-w-[1500px] flex-1 grid-cols-1 gap-4 p-3 sm:p-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
-      <aside className="glass-strong flex min-w-0 flex-col gap-6 rounded-[28px] p-4 lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:p-5">
+      <aside className="glass-strong flex min-w-0 flex-col gap-6 rounded-2xl p-4 lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:p-5">
         <div className="flex items-center justify-between gap-3 px-1">
           <Logo />
           <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-mute ring-1 ring-white/10 ring-inset">Admin</span>

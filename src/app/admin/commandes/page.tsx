@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/commandes
       {rows.length === 0 ? (
         <Empty>Aucune commande dans cette liste.</Empty>
       ) : (
-        <div className="glass overflow-hidden rounded-[28px]">
+        <div className="glass overflow-hidden rounded-2xl">
           <table className="w-full text-sm">
             <thead className="hidden text-left text-xs text-mute md:table-header-group">
               <tr className="border-b border-white/8">

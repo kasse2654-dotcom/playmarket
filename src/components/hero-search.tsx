@@ -14,7 +14,7 @@ export function HeroSearch() {
   }, [focus]);
 
   return (
-    <form action="/comptes" className="glass-strong group mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full p-2 pl-5 sm:pl-6 transition focus-within:shadow-[inset_0_1px_0_#ffffff47,inset_0_0_0_1px_#c084fc,0_0_0_6px_#7c3aed33,0_30px_80px_-30px_#000]">
+    <form action="/comptes" className="group mx-auto flex w-full max-w-2xl items-center gap-2 rounded-xl bg-panel/95 p-2 pl-5 ring-1 ring-white/20 ring-inset transition focus-within:ring-2 focus-within:ring-brand-3 sm:pl-6">
       <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-mute" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
       </svg>

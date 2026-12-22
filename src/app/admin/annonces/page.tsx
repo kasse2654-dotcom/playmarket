@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/annonces"
       ) : (
         <ul className="space-y-3">
           {rows.map((l) => (
-            <li key={String(l.id)} className="glass flex flex-wrap items-center gap-4 rounded-[24px] p-4 sm:p-5">
+            <li key={String(l.id)} className="glass flex flex-wrap items-center gap-4 rounded-2xl p-4 sm:p-5">
               <div className="grid size-14 shrink-0 place-items-center rounded-2xl text-lg font-semibold tracking-[-0.04em]" style={{ background: `radial-gradient(120% 120% at 0 0, ${gameBySlug(String(l.game))?.color ?? "#7c3aed"}, #1a1a28)` }}>
                 {gameBySlug(String(l.game))?.short}
               </div>

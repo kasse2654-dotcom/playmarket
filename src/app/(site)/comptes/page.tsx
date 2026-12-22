@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/comptes">) {
   return (
     <div className="wrap py-10">
       {gm ? (
-        <div className="relative overflow-hidden rounded-3xl ring-1 ring-white/12 ring-inset">
+        <div className="relative overflow-hidden rounded-2xl ring-1 ring-white/12 ring-inset">
           <Image src={gm.image} alt="" fill priority sizes="100vw" className="object-cover object-[70%_40%]" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-night via-night/70 to-transparent" />
           <div className="relative px-6 py-14 sm:px-10 sm:py-20">

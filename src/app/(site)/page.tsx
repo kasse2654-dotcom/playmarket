@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CategoryArt } from "@/components/category-art";
 import { GlassCard } from "@/components/glass-card";
+import { HeroDeck } from "@/components/hero-deck";
 import { HeroMedia } from "@/components/hero-media";
 import { HeroSearch } from "@/components/hero-search";
 import { GameStage } from "@/components/game-stage";
@@ -42,7 +43,7 @@ async function Latest() {
   const list = await getListings({ limit: 8 });
   if (list.length === 0)
     return (
-      <GlassCard className="glass grid place-items-center gap-3 overflow-hidden rounded-[32px] px-6 py-16 text-center">
+      <GlassCard className="glass grid place-items-center gap-3 overflow-hidden rounded-2xl px-6 py-16 text-center">
         <p className="text-2xl font-semibold tracking-[-0.03em]">Les premières boutiques ouvrent</p>
         <p className="max-w-md text-mute">Coach, graphiste, monteur, organisateur de tournois ? Publie ta première offre et deviens vendeur fondateur.</p>
         <Link href="/vendre" className="btn-brand mt-3">Créer ma boutique</Link>
@@ -59,26 +60,45 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative -mt-[88px] flex min-h-[100svh] items-end overflow-hidden pb-14 pt-40 sm:pb-20">
+      <section className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28 sm:pb-20">
         <Parallax speed={0.35} scale={0.08} className="absolute inset-0">
           <HeroMedia />
         </Parallax>
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
-        <div className="wrap hero-in relative">
-          <p className="mb-5 text-sm font-medium text-white/80">The Gaming Marketplace You Can Trust</p>
-          <h1 className="h-display max-w-4xl text-[clamp(42px,7vw,92px)] text-white">{TITLE}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
-            Coaching, design, montage, tournois, accessoires. Des vendeurs à l&apos;identité vérifiée et des avis liés à de vraies commandes.
-          </p>
-          <div className="mt-9 max-w-2xl">
-            <HeroSearch />
-            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
-              <Link href="/vendre" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Devenir vendeur</Link>
-              {!PAYMENTS_OPEN && <span>Les achats ouvrent bientôt avec un paiement agréé</span>}
+        <div className="wrap relative grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
+          <div className="hero-in">
+            <p className="mb-5 text-sm font-medium text-white/80">The Gaming Marketplace You Can Trust</p>
+            <h1 className="h-display max-w-3xl text-[clamp(38px,5.6vw,80px)] text-white">{TITLE}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
+              Coaching, design, montage, tournois, accessoires. Des vendeurs à l&apos;identité vérifiée et des avis liés à de vraies commandes.
             </p>
+            <div className="mt-9 max-w-2xl">
+              <HeroSearch />
+              <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
+                <Link href="/vendre" className="font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Devenir vendeur</Link>
+                {!PAYMENTS_OPEN && <span>Les achats ouvrent bientôt avec un paiement agréé</span>}
+              </p>
+            </div>
           </div>
+          <HeroDeck />
         </div>
       </section>
+
+      {/* BANDEAU DES JEUX */}
+      <div aria-hidden="true" className="marquee-wrap overflow-hidden border-y border-line bg-panel py-5">
+        <div className="marquee">
+          {[0, 1].map((k) => (
+            <span key={k} className="band-item">
+              {[...GAMES, ...GAMES].map((g, i) => (
+                <span key={i} className="band-item text-3xl font-extrabold tracking-[-0.02em] [font-stretch:125%] sm:text-5xl">
+                  <span className="size-3 rotate-45 sm:size-4" style={{ background: g.color }} />
+                  <span className={i % 2 ? "text-transparent [-webkit-text-stroke:1px_#ffffff80]" : ""}>{g.name}</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* JEUX */}
       <section className="wrap mt-20" aria-labelledby="jeux">
@@ -89,7 +109,7 @@ export default function Home() {
         <GameStage className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 pt-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {GAMES.map((g, i) => (
             <li key={g.slug} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <GlassCard tilt={6} className="group relative block overflow-hidden rounded-3xl ring-1 ring-white/12 ring-inset">
+              <GlassCard tilt={6} className="group relative block overflow-hidden rounded-2xl ring-1 ring-white/12 ring-inset">
                 <Link href={`/comptes?jeu=${g.slug}`} className="relative block aspect-[3/4] focus-visible:outline-3 focus-visible:outline-brand-3">
                   <Image
                     src={g.image}
@@ -100,10 +120,11 @@ export default function Home() {
                     priority={i < 2}
                   />
                   <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: g.color }} />
                   <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
                     <span className="text-sm text-white/70">{g.genre}</span>
-                    <span className="text-3xl font-semibold tracking-[-0.04em] text-white">{g.name}</span>
-                    <span className="mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/20 ring-inset backdrop-blur-md transition group-hover:bg-brand">
+                    <span className="text-3xl font-extrabold tracking-[-0.03em] text-white [font-stretch:115%]">{g.name}</span>
+                    <span className="mt-3 inline-flex w-fit items-center gap-2 rounded-md bg-white/12 px-3.5 py-2 text-sm font-semibold text-white transition group-hover:bg-brand">
                       Voir les offres
                     </span>
                   </span>
@@ -130,7 +151,8 @@ export default function Home() {
                 as="li"
                 tilt={big ? 4 : 7}
                 key={c.slug}
-                className={`glass group flex ${big ? "col-span-2 min-h-[340px] sm:min-h-[400px]" : "min-h-[170px] sm:min-h-[230px]"} flex-col overflow-hidden rounded-[24px] p-5 sm:rounded-[28px] sm:p-7 ${BENTO[c.slug]} ${big ? "bg-[radial-gradient(120%_100%_at_0%_0%,#8b5cf699,#7c3aed33_50%,transparent)]" : ""}`}
+                className={`glass group flex ${big ? "col-span-2 min-h-[340px] sm:min-h-[400px]" : "min-h-[170px] sm:min-h-[230px]"} flex-col overflow-hidden rounded-2xl p-5  sm:p-7 ${BENTO[c.slug]}`}
+                style={big ? { background: "repeating-linear-gradient(135deg,#ffffff0f 0 2px,transparent 2px 14px), linear-gradient(150deg,#7c3aed,#3b1585 75%)", boxShadow: "inset 0 0 0 1px #ffffff33" } : undefined}
               >
                 <div className={`pointer-events-none absolute ${big ? "" : "hidden sm:block"} transition duration-700 group-hover:scale-[1.06] ${
                   big ? "inset-x-6 bottom-6 top-[48%] text-white/70 sm:inset-x-8 sm:top-[42%]" : small ? "right-5 top-5 size-16 text-brand-3/45" : "-right-2 bottom-3 h-[62%] w-[56%] text-brand-3/60"
@@ -154,14 +176,14 @@ export default function Home() {
           <h2 className="h-display silver text-3xl sm:text-5xl">Dernières offres</h2>
           <Link href="/comptes" className="btn-ghost btn-sm shrink-0">Toutes les offres</Link>
         </Reveal>
-        <Suspense fallback={<div className="glass h-72 animate-pulse rounded-[32px]" />}>
+        <Suspense fallback={<div className="glass h-72 animate-pulse rounded-2xl" />}>
           <Latest />
         </Suspense>
       </section>
 
       {/* CONFIANCE */}
       <section className="wrap relative mt-28">
-        <GlassCard className="glass-strong overflow-hidden rounded-[36px] p-6 sm:p-12">
+        <GlassCard className="glass-strong overflow-hidden rounded-2xl p-6 sm:p-12">
           <Reveal className="grid gap-12 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
             <div>
               <h2 className="h-display silver text-4xl sm:text-5xl">Ce qu&apos;on contrôle, on te le dit.</h2>
@@ -187,8 +209,8 @@ export default function Home() {
         </Reveal>
         <Reveal as="ol" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <GlassCard as="li" key={s.t} tilt={6} className="glass rounded-[28px] p-6">
-              <span className="text-5xl font-semibold tracking-[-0.06em] text-white/15">{i + 1}</span>
+            <GlassCard as="li" key={s.t} tilt={6} className="glass rounded-2xl p-6">
+              <span className="grid size-9 place-items-center rounded-md bg-brand text-sm font-bold">{i + 1}</span>
               <h3 className="mt-6 text-lg font-semibold tracking-[-0.02em]">{s.t}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-mute">{s.d}</p>
             </GlassCard>
@@ -198,12 +220,12 @@ export default function Home() {
 
       {/* VENDEURS */}
       <section className="wrap mt-28">
-        <GlassCard className="relative overflow-hidden rounded-[36px] px-6 py-16 ring-1 ring-white/12 ring-inset text-center sm:px-12 sm:py-24">
+        <GlassCard className="relative overflow-hidden rounded-2xl px-6 py-16 ring-1 ring-white/12 ring-inset sm:px-12 sm:py-24">
           <Image src="/hero-gamers.jpg" alt="" fill sizes="100vw" className="object-cover object-[60%_50%]" />
-          <span aria-hidden="true" className="absolute inset-0 bg-black/70" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/10" />
           <Reveal className="relative">
-            <h2 className="h-display silver mx-auto max-w-3xl text-4xl sm:text-6xl">Ouvre ta boutique gaming.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-mute">Crée ta boutique, fais vérifier ton identité et publie tes offres gratuitement. La commission sera affichée avant l&apos;ouverture des paiements.</p>
+            <h2 className="h-display silver max-w-2xl text-4xl sm:text-6xl">Ouvre ta boutique gaming.</h2>
+            <p className="mt-5 max-w-xl text-lg text-white/80">Crée ta boutique, fais vérifier ton identité et publie tes offres gratuitement. La commission sera affichée avant l&apos;ouverture des paiements.</p>
             <div><Link href="/vendre" className="btn-brand mt-9 min-h-14 px-9 text-base">Créer ma boutique</Link></div>
           </Reveal>
         </GlassCard>
