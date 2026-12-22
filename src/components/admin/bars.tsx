@@ -3,7 +3,7 @@ export function Bars({ data }: { data: { day: string; label: string; value: numb
   const max = Math.max(1, ...data.map((d) => d.value));
   const ticks = [max, Math.round(max / 2), 0].filter((v, i, a) => a.indexOf(v) === i);
   return (
-    <div>
+    <div className="overflow-x-clip">
       <div className="relative flex h-44 gap-3">
         <div className="flex flex-col justify-between text-right text-[11px] tabular-nums text-mute" aria-hidden="true">
           {ticks.map((t) => <span key={t}>{t}</span>)}

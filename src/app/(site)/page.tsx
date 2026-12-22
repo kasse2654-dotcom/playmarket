@@ -5,7 +5,9 @@ import { CategoryArt } from "@/components/category-art";
 import { GlassCard } from "@/components/glass-card";
 import { HeroMedia } from "@/components/hero-media";
 import { HeroSearch } from "@/components/hero-search";
+import { GameStage } from "@/components/game-stage";
 import { ListingCard } from "@/components/listing-card";
+import { Parallax } from "@/components/parallax";
 import { Reveal } from "@/components/reveal";
 import { CATEGORIES, GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { getListings } from "@/lib/data";
@@ -58,7 +60,10 @@ export default function Home() {
     <>
       {/* HERO */}
       <section className="relative -mt-[88px] flex min-h-[100svh] items-end overflow-hidden pb-14 pt-40 sm:pb-20">
-        <HeroMedia />
+        <Parallax speed={0.35} scale={0.08} className="absolute inset-0">
+          <HeroMedia />
+        </Parallax>
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
         <div className="wrap hero-in relative">
           <p className="mb-5 text-sm font-medium text-white/80">The Gaming Marketplace You Can Trust</p>
           <h1 className="h-display max-w-4xl text-[clamp(42px,7vw,92px)] text-white">{TITLE}</h1>
@@ -81,7 +86,7 @@ export default function Home() {
           <h2 id="jeux" className="h-display silver text-4xl sm:text-6xl">Choisis ton jeu.</h2>
           <Link href="/comptes" className="btn-ghost">Toutes les offres</Link>
         </Reveal>
-        <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <GameStage className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 pt-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {GAMES.map((g, i) => (
             <li key={g.slug} className="w-[78%] shrink-0 snap-start sm:w-auto">
               <GlassCard tilt={6} className="group relative block overflow-hidden rounded-3xl ring-1 ring-white/12 ring-inset">
@@ -106,7 +111,7 @@ export default function Home() {
               </GlassCard>
             </li>
           ))}
-        </ul>
+        </GameStage>
         <p className="mt-4 text-xs text-mute">Illustrations originales créées pour PlayMarket. Free Fire, eFootball, Call of Duty Mobile et PUBG Mobile sont des marques de leurs éditeurs respectifs.</p>
       </section>
 

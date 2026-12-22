@@ -128,11 +128,11 @@ export default async function Page({ params, searchParams }: PageProps<"/annonce
             </div>
           )}
 
-          <div className="rounded-2xl bg-fg p-6 text-ink">
+          <div className="card p-6">
             <h2 className="font-display text-lg font-bold">Ce que PlayMarket vérifie</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {GUARANTEES.map((t) => (
-                <li key={t} className="flex gap-2"><span className="font-bold text-brand">✓</span>{t}</li>
+                <li key={t} className="flex gap-2.5 text-fg/85"><svg viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0 text-mint" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t}</li>
               ))}
             </ul>
           </div>

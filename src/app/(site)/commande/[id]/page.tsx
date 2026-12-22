@@ -17,7 +17,7 @@ import type { Order } from "@/lib/types";
 export const metadata: Metadata = { title: "Commande" };
 
 const STEP_LABEL: Record<string, string> = {
-  awaiting_payment: "Paiement", paid: "Argent bloqué", delivered: "Accès livrés", secured: "Garantie 48 h", completed: "Terminé",
+  awaiting_payment: "Paiement", paid: "Argent bloqué", delivered: "Accès livrés", secured: "Garantie", completed: "Terminé",
 };
 
 function stepIndex(status: string) {
@@ -151,7 +151,7 @@ export default async function Page({ params, searchParams }: PageProps<"/command
 
               {o.status === "payment_sent" && (
                 <p className="text-mute">
-                  Paiement déclaré ({o.payment_method === "wave" ? "Wave" : "Orange Money"}, réf. <b className="text-fg">{o.payment_ref}</b>).
+                  Paiement déclaré{o.payment_method ? <> par {o.payment_method === "wave" ? "Wave" : "Orange Money"}</> : null}{o.payment_ref ? <>, réf. <b className="text-fg">{o.payment_ref}</b></> : null}.
                   L&apos;équipe vérifie qu&apos;il est bien arrivé. {isSeller && "Ne livre rien avant la confirmation."}
                 </p>
               )}

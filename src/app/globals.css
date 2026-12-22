@@ -122,3 +122,8 @@ body {
 
 /* Fond vidéo du hero : masquée si l'utilisateur réduit les animations (la photo reste) */
 @media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
+
+/* Scène 3D des cartes de jeux (voir game-stage.tsx) */
+.game-stage { perspective: 1300px; perspective-origin: 50% 20%; }
+.game-stage > li { transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; }
+.game-stage > li > * { box-shadow: 0 calc(10px + var(--depth, 0) * 40px) calc(30px + var(--depth, 0) * 40px) -18px #000c; }
