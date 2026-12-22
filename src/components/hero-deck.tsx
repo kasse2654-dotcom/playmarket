@@ -7,10 +7,11 @@ import { GAMES } from "@/lib/constants";
 // La 3D est posée en CSS : elle se voit même sans animation.
 // Si les animations sont permises, le paquet suit la souris (ordinateur) ou le défilement (téléphone).
 const LAYOUT = [
-  { x: -46, y: 8, z: -120, r: -9 },
-  { x: -15, y: -4, z: -40, r: -3 },
-  { x: 15, y: -2, z: 40, r: 3 },
-  { x: 46, y: 10, z: 120, r: 9 },
+  { x: -58, y: 12, z: -160, r: -11 },
+  { x: -29, y: 2, z: -80, r: -5 },
+  { x: 0, y: -4, z: 0, r: 0 },
+  { x: 29, y: 2, z: 80, r: 5 },
+  { x: 58, y: 12, z: 160, r: 11 },
 ];
 
 export function HeroDeck() {

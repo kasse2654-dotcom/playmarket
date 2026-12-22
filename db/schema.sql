@@ -30,7 +30,7 @@ create index if not exists sessions_user on sessions (user_id);
 create table if not exists listings (
   id uuid primary key default gen_random_uuid(),
   seller_id uuid not null references users(id) on delete cascade,
-  game text not null check (game in ('free-fire','efootball','cod-mobile','pubg-mobile')),
+  game text not null check (game in ('free-fire','efootball','fc-mobile','cod-mobile','pubg-mobile')),
   kind text not null default 'account' check (kind in ('account','topup','service')),
   title text not null check (char_length(title) between 4 and 80),
   description text not null default '' check (char_length(description) <= 2000),
@@ -241,7 +241,7 @@ create table if not exists game_policies (
   updated_by uuid references users(id)
 );
 insert into game_policies (game, publisher) values
-  ('free-fire', 'Garena'), ('efootball', 'Konami'), ('cod-mobile', 'Activision'), ('pubg-mobile', 'Krafton')
+  ('free-fire', 'Garena'), ('efootball', 'Konami'), ('fc-mobile', 'Electronic Arts'), ('cod-mobile', 'Activision'), ('pubg-mobile', 'Krafton')
 on conflict (game) do nothing;
 
 -- ============ SIGNALEMENTS ============
@@ -279,3 +279,7 @@ end $$;
 
 -- ============ MODÉRATION AUTOMATIQUE ============
 alter table listings add column if not exists review_note text;
+
+-- EA FC Mobile ajouté : la contrainte de jeu des offres existantes est mise à jour.
+alter table listings drop constraint if exists listings_game_check;
+alter table listings add constraint listings_game_check check (game in ('free-fire','efootball','fc-mobile','cod-mobile','pubg-mobile'));

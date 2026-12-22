@@ -1,6 +1,7 @@
 export const GAMES = [
   { slug: "free-fire", image: "/games/free-fire.jpg", genre: "Battle royale", name: "Free Fire", short: "FF", color: "#ff7a1a", currency: "diamants" },
   { slug: "efootball", image: "/games/efootball.jpg", genre: "Football", name: "eFootball", short: "eF", color: "#2f7cf6", currency: "coins" },
+  { slug: "fc-mobile", image: "/games/fc-mobile.jpg", genre: "Football e-sport", name: "EA FC Mobile", short: "FC", color: "#22c55e", currency: "FC Points" },
   { slug: "cod-mobile", image: "/games/cod-mobile.jpg", genre: "FPS militaire", name: "COD Mobile", short: "CoD", color: "#8a9a5b", currency: "CP" },
   { slug: "pubg-mobile", image: "/games/pubg-mobile.jpg", genre: "Battle royale réaliste", name: "PUBG Mobile", short: "PG", color: "#e0a526", currency: "UC" },
 ] as const;

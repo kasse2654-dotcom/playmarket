@@ -106,7 +106,7 @@ export default function Home() {
           <h2 id="jeux" className="h-display silver text-4xl sm:text-6xl">Choisis ton jeu.</h2>
           <Link href="/comptes" className="btn-ghost">Toutes les offres</Link>
         </Reveal>
-        <GameStage className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 pt-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <GameStage className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 pt-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
           {GAMES.map((g, i) => (
             <li key={g.slug} className="w-[78%] shrink-0 snap-start sm:w-auto">
               <GlassCard tilt={6} className="group relative block overflow-hidden rounded-2xl ring-1 ring-white/12 ring-inset">
@@ -115,15 +115,15 @@ export default function Home() {
                     src={g.image}
                     alt=""
                     fill
-                    sizes="(max-width:640px) 78vw, (max-width:1024px) 45vw, 300px"
+                    sizes="(max-width:640px) 78vw, (max-width:1024px) 32vw, 240px"
                     className="object-cover transition duration-700 ease-out group-hover:scale-110"
                     priority={i < 2}
                   />
-                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/60 to-transparent" />
                   <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: g.color }} />
                   <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
                     <span className="text-sm text-white/70">{g.genre}</span>
-                    <span className="text-3xl font-extrabold tracking-[-0.03em] text-white [font-stretch:115%]">{g.name}</span>
+                    <span className="text-2xl font-extrabold tracking-[-0.03em] text-white [font-stretch:115%] xl:text-[26px]">{g.name}</span>
                     <span className="mt-3 inline-flex w-fit items-center gap-2 rounded-md bg-white/12 px-3.5 py-2 text-sm font-semibold text-white transition group-hover:bg-brand">
                       Voir les offres
                     </span>
@@ -133,7 +133,7 @@ export default function Home() {
             </li>
           ))}
         </GameStage>
-        <p className="mt-4 text-xs text-mute">Illustrations originales créées pour PlayMarket. Free Fire, eFootball, Call of Duty Mobile et PUBG Mobile sont des marques de leurs éditeurs respectifs.</p>
+        <p className="mt-4 text-xs text-mute">Illustrations originales créées pour PlayMarket. Free Fire, eFootball, EA SPORTS FC Mobile, Call of Duty Mobile et PUBG Mobile sont des marques de leurs éditeurs respectifs.</p>
       </section>
 
       {/* CATÉGORIES */}

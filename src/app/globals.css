@@ -131,14 +131,14 @@ body {
   transform: rotateX(calc(16deg - var(--my, 0) * 16deg)) rotateY(calc(-26deg + var(--mx, 0) * 34deg));
 }
 .deck-card {
-  position: absolute; left: 31%; top: 50%; width: 38%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px;
+  position: absolute; left: 34%; top: 50%; width: 32%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px;
   transform: translate3d(calc(var(--x) * 2.2%), calc(-50% + var(--y) * 1px), calc(var(--z) * 1px)) rotateZ(calc(var(--r) * 1deg));
   box-shadow: 0 30px 50px -18px #000, 0 0 0 1px #ffffff2e;
   background: var(--color-panel);
 }
 @media (min-width: 1024px) {
   .deck-scene { height: 560px; }
-  .deck-card { width: 44%; left: 28%; }
+  .deck-card { width: 38%; left: 31%; }
 }
 
 /* Bandeau des jeux, façon écran de stade */
