@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, getMe } from "@/lib/auth";
+import { clearLoginAttempts, FAKE_HASH, loginAllowed } from "@/lib/login-limit";
 import { GAMES, PAYMENTS_OPEN } from "@/lib/constants";
 import { dbError, sql } from "@/lib/db";
 import { AUTO_HIDE_REPORTS, autoReview } from "@/lib/moderation";
@@ -44,8 +45,12 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
+  if (!(await loginAllowed(email))) return { error: "Trop d'essais. Attends 15 minutes avant de réessayer." };
   const [u] = await sql`select id, password_hash from users where email = ${email}`;
-  if (!u || !(await bcrypt.compare(password, String(u.password_hash)))) return { error: "E-mail ou mot de passe incorrect." };
+  // Même sans compte, on fait un calcul bcrypt : le temps de réponse ne révèle pas si l'e-mail existe.
+  const good = await bcrypt.compare(password, String(u?.password_hash ?? FAKE_HASH));
+  if (!u || !good) return { error: "E-mail ou mot de passe incorrect." };
+  await clearLoginAttempts(email);
   await createSession(String(u.id));
   redirect(safeNext(fd.get("suite")));
 }

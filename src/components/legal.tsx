@@ -7,7 +7,7 @@ export const LEGAL = {
   ninea: "[NINEA]",
   address: "[Adresse, Dakar, Sénégal]",
   email: "[E-mail de contact]",
-  updated: "20 décembre 2026",
+  updated: "27 décembre 2026",
 };
 
 export function LegalPage({ title, intro, sections }: { title: string; intro: string; sections: { h: string; p: (string | React.ReactNode)[] }[] }) {

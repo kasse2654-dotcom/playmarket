@@ -2,6 +2,12 @@
 import { readFileSync } from "node:fs";
 import { Pool } from "@neondatabase/serverless";
 
+// Un aperçu Vercel (branche pas encore validée) ne doit jamais modifier la vraie base.
+if (process.env.VERCEL_ENV === "preview") {
+  console.log("[migrate] aperçu Vercel : migration ignorée.");
+  process.exit(0);
+}
+
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.log("[migrate] DATABASE_URL absent : migration ignorée.");
