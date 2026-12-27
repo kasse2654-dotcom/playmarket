@@ -17,6 +17,7 @@ export default function Page() {
           "Si tu deviens vendeur : ton nom complet, une photo de ta pièce d'identité et une photo de toi tenant cette pièce.",
           "Quand tu utilises le site : tes offres et leurs photos, tes commandes, tes messages avec l'autre partie, tes avis et tes signalements.",
           "Techniques : un seul cookie, nécessaire à ta connexion. Nous n'utilisons pas de cookie publicitaire ni de traceur.",
+          "À chaque connexion : une empreinte de ton adresse IP et de ton e-mail, pour bloquer les essais de mot de passe en série. Elle ne sert plus après 15 minutes et elle est ensuite effacée.",
         ] },
         { h: "Pourquoi nous les utilisons", p: [
           "Pour créer et gérer ton compte, publier tes offres et faire fonctionner les commandes et la messagerie.",

@@ -283,3 +283,28 @@ alter table listings add column if not exists review_note text;
 -- EA FC Mobile ajouté : la contrainte de jeu des offres existantes est mise à jour.
 alter table listings drop constraint if exists listings_game_check;
 alter table listings add constraint listings_game_check check (game in ('free-fire','efootball','fc-mobile','cod-mobile','pubg-mobile'));
+
+-- ============ LIMITE D'ESSAIS À LA CONNEXION ============
+-- 5 essais par e-mail et adresse IP, 50 par adresse IP, sur 15 minutes.
+-- (Plusieurs clients mobiles peuvent partager une même IP : la limite par IP est donc large.)
+-- Les clés sont des empreintes SHA-256 et les lignes de plus de 15 minutes sont effacées.
+create table if not exists login_attempts (
+  id bigint generated always as identity primary key,
+  key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists login_attempts_key on login_attempts (key, created_at);
+create index if not exists login_attempts_created on login_attempts (created_at);
+
+create or replace function login_allowed(p_pair text, p_ip text) returns boolean language plpgsql as $$
+begin
+  -- Un seul essai à la fois par IP : des requêtes simultanées ne contournent pas la limite.
+  perform pg_advisory_xact_lock(hashtext(p_ip));
+  delete from login_attempts where created_at < now() - interval '15 minutes';
+  if (select count(*) from login_attempts where key = p_pair) >= 5
+    or (select count(*) from login_attempts where key = p_ip) >= 50 then
+    return false;
+  end if;
+  insert into login_attempts (key) values (p_pair), (p_ip);
+  return true;
+end $$;
